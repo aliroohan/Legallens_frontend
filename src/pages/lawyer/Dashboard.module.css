@@ -95,55 +95,6 @@
   gap: 4px;
 }
 
-/* ── Hero Banner ── */
-.banner {
-  background: linear-gradient(135deg, var(--sage-soft) 0%, rgba(211, 223, 200, 0.6) 100%);
-  border: 1px solid rgba(47, 79, 47, 0.15);
-  border-radius: var(--radius-2xl);
-  padding: var(--space-8) var(--space-10);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-}
-
-.bannerContent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  max-width: 620px;
-  z-index: 2;
-}
-
-.bannerTag {
-  font-size: 11px;
-  font-weight: var(--fw-bold);
-  letter-spacing: 0.08em;
-  color: var(--sage-dark);
-  text-transform: uppercase;
-}
-
-.bannerHeading {
-  font-family: var(--font-serif-accent);
-  font-size: var(--text-3xl);
-  color: var(--sage-dark);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.bannerDesc {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  line-height: var(--lh-relaxed);
-}
-
-.bannerActions {
-  display: flex;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}
-
 /* ── Section Header ── */
 .sectionHeader {
   display: flex;
@@ -251,10 +202,5 @@
 @media (max-width: 640px) {
   .metricsGrid {
     grid-template-columns: 1fr;
-  }
-  .banner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
   }
 }

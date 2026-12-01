@@ -5,16 +5,19 @@ type BadgeTone = 'success' | 'warning' | 'danger' | 'neutral';
 interface StatusBadgeProps {
   label: string;
   tone: BadgeTone;
+  hint?: string;
   className?: string;
 }
 
-export const StatusBadge = ({ label, tone, className = '' }: StatusBadgeProps) => {
+export const StatusBadge = ({ label, tone, hint, className = '' }: StatusBadgeProps) => {
   return (
     <span
-      className={[styles.badge, styles[tone], className].filter(Boolean).join(' ')}
-      aria-label={`Status: ${label}`}
+      className={[styles.badge, styles[tone], hint ? styles.hasHint : '', className].filter(Boolean).join(' ')}
+      aria-label={hint ? `${label}. ${hint}` : `Status: ${label}`}
+      title={hint}
     >
       {label}
+      {hint && <span className={styles.hint} role="tooltip">{hint}</span>}
     </span>
   );
 };

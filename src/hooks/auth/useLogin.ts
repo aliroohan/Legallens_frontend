@@ -1,14 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { authApi } from '../../api/auth.api';
+import { router } from '../../router';
 import { useAuthStore } from '../../store/authStore';
 import type { LoginPayload } from '../../types';
 import { homePath } from '../../utils/homePath';
 
 export const useLogin = () => {
   const { setUser } = useAuthStore();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -28,8 +27,8 @@ export const useLogin = () => {
         queryClient.setQueryData(['auth', 'me'], data);
         toast.success(`Welcome back, ${user.name?.split(' ')[0] || 'Counsel'}!`);
 
-        // Route based on bar ID status
-        navigate(homePath(user));
+        // The router singleton still works after GuestRoute unmounts the sign-in page.
+        void router.navigate(homePath(user), { replace: true });
       }
     },
     onError: (error: { response?: { data?: { message?: string } } }) => {

@@ -21,9 +21,9 @@ export const useMe = () => {
   });
 
   useEffect(() => {
-    // If no token exists, immediately mark loading as false and clear state
+    // No token yet: stop the boot spinner, but do not clear a user that login just set.
+    // Logout and a failed /auth/me are the only paths that drop the session.
     if (!token) {
-      clearUser();
       setLoading(false);
       return;
     }

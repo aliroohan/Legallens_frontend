@@ -211,18 +211,9 @@ export const CaseWorkspace = () => {
               <h3 className={styles.cardTitle}>
                 <FileText size={18} color="var(--sage-dark)" /> Description & Matter Notes
               </h3>
-              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 'var(--lh-relaxed)' }}>
+              <p className={styles.acceptNote}>
                 {currentCase.description || 'No descriptive notes added for this case matter yet.'}
               </p>
-
-              <div style={{ marginTop: 'var(--space-4)', padding: 'var(--space-4)', background: 'var(--sage-light)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
-                <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--sage-dark)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Chain of Custody Status
-                </span>
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                  Cryptographic verification enabled. All evidence files uploaded to this case matter receive immutable SHA-256 signatures and timestamped audit logs.
-                </p>
-              </div>
             </div>
 
             <div className={styles.infoCard}>
@@ -235,23 +226,27 @@ export const CaseWorkspace = () => {
                   <span className={styles.detailValue}>{currentCase.clientName}</span>
                 </div>
                 <div className={styles.detailRow}>
-                  <span className={styles.detailLabel}>Opposing Party</span>
-                  <span className={styles.detailValue}>
-                    {currentCase.opposingParty || 'None specified'}
-                  </span>
-                </div>
-                <div className={styles.detailRow}>
                   <span className={styles.detailLabel}>Matter Category</span>
                   <span className={styles.detailValue}>{currentCase.matterType}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Status</span>
+                  <span className={styles.detailValue}>{currentCase.status}</span>
                 </div>
                 <div className={styles.detailRow}>
                   <span className={styles.detailLabel}>Files Stored</span>
                   <span className={styles.detailValue}>{currentCase.fileCount ?? 0}</span>
                 </div>
                 <div className={styles.detailRow}>
-                  <span className={styles.detailLabel}>Created Date</span>
+                  <span className={styles.detailLabel}>Created</span>
                   <span className={styles.detailValue}>
-                    {new Date(currentCase.createdAt).toLocaleDateString()}
+                    {new Date(currentCase.createdAt).toLocaleString()}
+                  </span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Last Activity</span>
+                  <span className={styles.detailValue}>
+                    {currentCase.lastActivityAt ? new Date(currentCase.lastActivityAt).toLocaleString() : '—'}
                   </span>
                 </div>
               </div>

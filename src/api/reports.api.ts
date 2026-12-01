@@ -13,12 +13,34 @@ export const reportsApi = {
   },
 
   download: async (caseId: string, reportId: string): Promise<void> => {
-    const res = await apiClient.get(`/cases/${caseId}/reports/${reportId}/download`, { responseType: 'blob' });
-    const url = URL.createObjectURL(res.data);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `legallens-${reportId}.pdf`;
-    link.click();
-    URL.revokeObjectURL(url);
+    try {
+      const res = await apiClient.get(`/cases/${caseId}/reports/${reportId}/download`, { responseType: 'blob' });
+      const blob = res.data as Blob;
+      if (blob.type.includes('json')) {
+        const parsed = JSON.parse(await blob.text()) as { error?: { message?: string } };
+        throw new Error(parsed.error?.message || 'Could not download the report.');
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `legallens-${reportId}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      const data = (error as { response?: { data?: Blob } }).response?.data;
+      if (data instanceof Blob) {
+        try {
+          const parsed = JSON.parse(await data.text()) as { error?: { message?: string } };
+          throw new Error(parsed.error?.message || 'Could not download the report.');
+        } catch (parseError) {
+          if (parseError instanceof SyntaxError) {
+            throw new Error('Could not download the report.');
+          }
+          throw parseError;
+        }
+      }
+      if (error instanceof Error) throw error;
+      throw new Error('Could not download the report.');
+    }
   },
 };

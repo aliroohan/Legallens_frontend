@@ -4,7 +4,7 @@ import {
   Briefcase,
   FileCheck2,
   Cpu,
-  Database,
+  HardDrive,
   ArrowRight,
   FolderOpen,
 } from 'lucide-react';
@@ -16,6 +16,19 @@ import { useCases } from '../../hooks/cases/useCases';
 import styles from './Dashboard.module.css';
 
 import type { Case } from '../../types';
+
+function formatStorage(bytes?: number) {
+  if (bytes === undefined || bytes === null) return '—';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const digits = value >= 10 || unit === 0 ? 0 : 1;
+  return `${value.toFixed(digits)} ${units[unit]}`;
+}
 
 export const Dashboard = () => {
   const { user } = useAuthStore();
@@ -34,6 +47,8 @@ export const Dashboard = () => {
   const cases: Case[] = casesData?.data?.items || casesData?.data?.data || [];
   const totalOpen = openCasesData?.data?.total ?? cases.filter((c: Case) => c.status === 'Open').length;
   const totalEvidence = cases.reduce((acc: number, c: Case) => acc + (c.fileCount || 0), 0);
+  const usedStorage = formatStorage(user?.usedStorageBytes);
+  const storageLimit = formatStorage(user?.allocatedStorageBytes);
 
   return (
     <div className={styles.container}>
@@ -96,40 +111,13 @@ export const Dashboard = () => {
 
         <div className={styles.metricCard}>
           <div className={styles.metricHeader}>
-            <span className={styles.metricTitle}>Chain of Custody</span>
+            <span className={styles.metricTitle}>Storage</span>
             <div className={styles.metricIcon}>
-              <Database size={18} />
+              <HardDrive size={18} />
             </div>
           </div>
-          <span className={styles.metricValue}>100%</span>
-          <span className={styles.metricMeta}>Tamper-evident logs</span>
-        </div>
-      </div>
-
-      {/* Hero Banner */}
-      <div className={styles.banner}>
-        <div className={styles.bannerContent}>
-          <span className={styles.bannerTag}>DIGITAL EVIDENCE INTEGRITY</span>
-          <h2 className={styles.bannerHeading}>Examine. Analyze. Uncover.</h2>
-          <p className={styles.bannerDesc}>
-            Verify file tamper history, detect synthetic alterations using deep neural analysis, and export court-admissible forensic audit dossiers in seconds.
-          </p>
-          <div className={styles.bannerActions}>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => navigate('/cases/new')}
-            >
-              Start New Matter
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => navigate('/cases')}
-            >
-              Browse All Cases
-            </Button>
-          </div>
+          <span className={styles.metricValue}>{usedStorage}</span>
+          <span className={styles.metricMeta}>of {storageLimit} limit</span>
         </div>
       </div>
 

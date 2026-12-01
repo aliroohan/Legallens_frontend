@@ -2,6 +2,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   height: 28px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-md);
@@ -10,6 +11,36 @@
   line-height: var(--lh-normal);
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.hasHint {
+  cursor: help;
+}
+
+.hint {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--text-primary);
+  color: var(--surface-white);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  line-height: 1.4;
+  white-space: normal;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.hasHint:hover .hint,
+.hasHint:focus-visible .hint {
+  display: block;
 }
 
 .success {

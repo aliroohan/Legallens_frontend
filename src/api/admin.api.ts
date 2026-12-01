@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { ApiResponse, Organization, User } from '../types';
+import type { ApiResponse, Organization, StorageOverview, User } from '../types';
 
 const asUser = (user: User & { userId?: string }): User => ({
   ...user,
@@ -29,9 +29,9 @@ export const adminApi = {
     return res.data.data as Organization;
   },
 
-  storageOverview: async (): Promise<unknown> => {
-    const res = await apiClient.get('/super-admin/storage-overview');
-    return res.data.data;
+  storageOverview: async (): Promise<StorageOverview> => {
+    const res = await apiClient.get<ApiResponse<StorageOverview>>('/super-admin/storage-overview');
+    return res.data.data as StorageOverview;
   },
 
   listUsers: async (params?: { barIdStatus?: string; isIndependent?: boolean }): Promise<User[]> => {

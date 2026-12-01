@@ -7,7 +7,7 @@ import axios from 'axios';
  * - Auto-redirects to /auth/signin on 401
  */
 const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: 'http://localhost:5000/api',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -28,7 +28,48 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ── Response Interceptor: Handle 401 Session Expiry ─────────────
+const SESSION_ERROR_CODES = new Set([
+  'UNAUTHORIZED',
+  'INVALID_TOKEN',
+  'SESSION_TERMINATED',
+  'SESSION_INACTIVE',
+]);
+
+async function responseErrorCode(data: unknown): Promise<string | undefined> {
+  if (!data) return undefined;
+  if (typeof Blob !== 'undefined' && data instanceof Blob) {
+    try {
+      const parsed = JSON.parse(await data.text()) as { error?: { code?: string }; code?: string };
+      return parsed.error?.code || parsed.code;
+    } catch {
+      return undefined;
+    }
+  }
+  if (typeof data === 'string') {
+    try {
+      const parsed = JSON.parse(data) as { error?: { code?: string }; code?: string };
+      return parsed.error?.code || parsed.code;
+    } catch {
+      return undefined;
+    }
+  }
+  if (typeof data === 'object') {
+    const body = data as { error?: { code?: string }; code?: string };
+    return body.error?.code || body.code;
+  }
+  return undefined;
+}
+
+function endSession() {
+  localStorage.removeItem('auth_token');
+  document.cookie = 'auth_token=; path=/; max-age=0; SameSite=Lax';
+  const currentPath = window.location.pathname;
+  if (!currentPath.startsWith('/auth')) {
+    window.location.href = '/auth/signin';
+  }
+}
+
+// ── Response Interceptor: Handle session expiry ────────────────
 apiClient.interceptors.response.use(
   (response) => {
     const refreshed = response.headers?.['x-access-token'];
@@ -38,15 +79,12 @@ apiClient.interceptors.response.use(
     }
     return response;
   },
-  (error) => {
-    // Unauthorized → clear token and redirect to sign in if not on auth page
+  async (error) => {
+    // Only a real session failure signs the user out. A storage 401 on a blob download must not.
     if (error.response?.status === 401) {
-      localStorage.removeItem('auth_token');
-      document.cookie = 'auth_token=; path=/; max-age=0; SameSite=Lax';
-
-      const currentPath = window.location.pathname;
-      if (!currentPath.startsWith('/auth')) {
-        window.location.href = '/auth/signin';
+      const code = await responseErrorCode(error.response?.data);
+      if (code && SESSION_ERROR_CODES.has(code)) {
+        endSession();
       }
     }
     return Promise.reject(error);

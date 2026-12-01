@@ -20,7 +20,15 @@ export const AppHeader = () => {
     mutationFn: notificationsApi.markRead,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
-  const unread = (notifications.data ?? []).filter((item) => !item.read).length;
+  const markAllRead = useMutation({
+    mutationFn: notificationsApi.markAllRead,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+  });
+  const items = [...(notifications.data ?? [])].sort((a, b) => {
+    if (a.read !== b.read) return a.read ? 1 : -1;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  const unread = items.filter((item) => !item.read).length;
 
   const userInitials = user?.name
     ? user.name
@@ -46,35 +54,56 @@ export const AppHeader = () => {
 
       {/* Right Actions */}
       <div className={styles.actions}>
-        <div style={{ position: 'relative' }}>
+        <div className={styles.noticeWrap}>
           <button
             type="button"
             className={styles.iconBtn}
             title="Notifications"
-            aria-label="Notifications"
+            aria-label={unread ? `${unread} unread notifications` : 'Notifications'}
             onClick={() => setOpen((value) => !value)}
           >
             <Bell size={18} />
-            {unread > 0 && <span className={styles.badgeDot} />}
+            {unread > 0 && <span className={styles.badgeCount}>{unread > 9 ? '9+' : unread}</span>}
           </button>
           {open && (
-            <div style={{ position: 'absolute', right: 0, top: '120%', width: 320, background: 'var(--surface-white)', border: '1px solid var(--border)', borderRadius: 12, padding: 12, zIndex: 20, boxShadow: 'var(--shadow-md)' }}>
-              {(notifications.data ?? []).length === 0 && <p style={{ margin: 0, color: 'var(--text-secondary)' }}>No notifications.</p>}
-              {(notifications.data ?? []).slice(0, 8).map((item) => (
+            <div className={styles.noticePanel}>
+              <div className={styles.noticeHead}>
+                <div>
+                  <div className={styles.noticeTitle}>Notifications</div>
+                  <div className={styles.noticeMeta}>{unread ? `${unread} unread` : 'All caught up'}</div>
+                </div>
                 <button
-                  key={item.notificationId}
                   type="button"
-                  onClick={() => {
-                    if (!item.read) markRead.mutate(item.notificationId);
-                    if (item.caseId && user?.role !== 'super_admin') navigate(`/cases/${item.caseId}`);
-                    setOpen(false);
-                  }}
-                  style={{ display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 0, padding: '8px 0', cursor: 'pointer' }}
+                  className={styles.markAll}
+                  disabled={unread === 0 || markAllRead.isPending}
+                  onClick={() => markAllRead.mutate()}
                 >
-                  <strong>{item.title}</strong>
-                  <div style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{item.message}</div>
+                  Mark all read
                 </button>
-              ))}
+              </div>
+              <div className={styles.noticeList}>
+                {items.length === 0 && <p className={styles.noticeEmpty}>No notifications.</p>}
+                {items.map((item) => (
+                  <button
+                    key={item.notificationId}
+                    type="button"
+                    className={item.read ? styles.noticeItemRead : styles.noticeItem}
+                    onClick={() => {
+                      if (!item.read) markRead.mutate(item.notificationId);
+                      if (item.caseId && user?.role !== 'super_admin') navigate(`/cases/${item.caseId}`);
+                      setOpen(false);
+                    }}
+                  >
+                    <span className={styles.noticeRow}>
+                      <span className={item.read ? styles.readDot : styles.unreadDot} aria-hidden="true" />
+                      <span className={styles.noticeItemTitle}>{item.title}</span>
+                      <span className={styles.readLabel}>{item.read ? 'Read' : 'Unread'}</span>
+                    </span>
+                    <span className={styles.noticeMessage}>{item.message}</span>
+                    <span className={styles.noticeTime}>{new Date(item.createdAt).toLocaleString()}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>

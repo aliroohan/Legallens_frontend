@@ -1,19 +1,203 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { Database, HardDrive, Users } from 'lucide-react';
 import { adminApi } from '../../api/admin.api';
 import { auditApi } from '../../api/audit.api';
 import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import { apiErrorMessage } from '../../utils/homePath';
-import type { Organization } from '../../types';
+import type { Organization, StorageOverview, StorageTenant } from '../../types';
 import styles from './Admin.module.css';
 
 type Tab = 'organizations' | 'storage' | 'bar' | 'quotas' | 'audit';
 
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'organizations', label: 'Organizations' },
+  { id: 'storage', label: 'Storage' },
+  { id: 'bar', label: 'Bar IDs' },
+  { id: 'quotas', label: 'Quotas' },
+  { id: 'audit', label: 'Audit' },
+];
+
 function gb(bytes: number) {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+function formatBytes(bytes: number) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const value = bytes / 1024 ** index;
+  const formatted = Number.isInteger(value) ? String(value) : value.toFixed(value >= 10 ? 1 : 2);
+  return `${formatted} ${units[index]}`;
+}
+
+function usagePercent(used: number, allocated: number) {
+  if (!allocated) return 0;
+  return Math.min(100, (used / allocated) * 100);
+}
+
+function initials(name: string) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
+
+function UsageBar({ used, allocated }: { used: number; allocated: number }) {
+  const percent = usagePercent(used, allocated);
+  const tone = percent >= 90 ? styles.usageFillDanger : percent >= 70 ? styles.usageFillWarn : '';
+
+  return (
+    <div className={styles.usageRow}>
+      <div className={styles.usageTrack} aria-hidden="true">
+        <div className={`${styles.usageFill} ${tone}`} style={{ width: `${percent}%` }} />
+      </div>
+      <div className={styles.usageRowMeta}>
+        <span>{formatBytes(used)} used</span>
+        <span>{percent.toFixed(percent > 0 && percent < 1 ? 2 : 0)}%</span>
+      </div>
+    </div>
+  );
+}
+
+function StorageTable({
+  rows,
+  emptyLabel,
+  kind,
+}: {
+  rows: StorageTenant[];
+  emptyLabel: string;
+  kind: 'organization' | 'lawyer';
+}) {
+  if (rows.length === 0) {
+    return <div className={styles.emptyState}>{emptyLabel}</div>;
+  }
+
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th>{kind === 'organization' ? 'Firm' : 'Lawyer'}</th>
+          <th>Used</th>
+          <th>Allocated</th>
+          <th>Remaining</th>
+          <th className={styles.usageBarCell}>Usage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.orgId || row.userId}>
+            <td>
+              <div className={styles.identity}>
+                <span className={styles.avatar}>{initials(row.name)}</span>
+                <div>
+                  {row.name}
+                  {row.email ? <div className={styles.cellSub}>{row.email}</div> : null}
+                </div>
+              </div>
+            </td>
+            <td>{formatBytes(row.usedStorageBytes)}</td>
+            <td>{formatBytes(row.allocatedStorageBytes)}</td>
+            <td>{formatBytes(row.remainingStorageBytes)}</td>
+            <td className={styles.usageBarCell}>
+              <UsageBar used={row.usedStorageBytes} allocated={row.allocatedStorageBytes} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function StorageDashboard({ overview }: { overview: StorageOverview }) {
+  const usedPercent = usagePercent(overview.totalUsedStorageBytes, overview.totalAllocatedStorageBytes);
+  const tenantCount = overview.organizationsCount + overview.independentUsersCount;
+
+  return (
+    <div className={styles.stack}>
+      <div className={styles.metricsGrid}>
+        <div className={styles.metricCard}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricTitle}>Allocated</span>
+            <div className={styles.metricIcon}><HardDrive size={18} /></div>
+          </div>
+          <span className={styles.metricValue}>{formatBytes(overview.totalAllocatedStorageBytes)}</span>
+          <span className={styles.metricMeta}>Across all firms and independents</span>
+        </div>
+        <div className={styles.metricCard}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricTitle}>In use</span>
+            <div className={styles.metricIcon}><Database size={18} /></div>
+          </div>
+          <span className={styles.metricValue}>{formatBytes(overview.totalUsedStorageBytes)}</span>
+          <span className={styles.metricMeta}>{usedPercent.toFixed(usedPercent > 0 && usedPercent < 1 ? 2 : 0)}% of platform quota</span>
+        </div>
+        <div className={styles.metricCard}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricTitle}>Remaining</span>
+            <div className={styles.metricIcon}><HardDrive size={18} /></div>
+          </div>
+          <span className={styles.metricValue}>{formatBytes(overview.remainingStorageBytes)}</span>
+          <span className={styles.metricMeta}>Available for evidence uploads</span>
+        </div>
+        <div className={styles.metricCard}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricTitle}>Tenants</span>
+            <div className={styles.metricIcon}><Users size={18} /></div>
+          </div>
+          <span className={styles.metricValue}>{tenantCount}</span>
+          <span className={styles.metricMeta}>
+            {overview.organizationsCount} firms · {overview.independentUsersCount} independents
+          </span>
+        </div>
+      </div>
+
+      <div className={styles.usageCard}>
+        <div className={styles.usageCardHeader}>
+          <h2 className={styles.usageCardTitle}>Platform storage</h2>
+          <span className={styles.usageCardMeta}>
+            {formatBytes(overview.totalUsedStorageBytes)} of {formatBytes(overview.totalAllocatedStorageBytes)} used
+          </span>
+        </div>
+        <div className={styles.usageTrack} role="progressbar" aria-valuenow={Math.round(usedPercent)} aria-valuemin={0} aria-valuemax={100}>
+          <div
+            className={`${styles.usageFill} ${usedPercent >= 90 ? styles.usageFillDanger : usedPercent >= 70 ? styles.usageFillWarn : ''}`}
+            style={{ width: `${usedPercent}%` }}
+          />
+        </div>
+      </div>
+
+      <section className={styles.section}>
+        <div>
+          <h2 className={styles.sectionTitle}>Organizations</h2>
+          <p className={styles.sectionHint}>Firm-level quotas only. Case files stay private to each organization.</p>
+        </div>
+        <StorageTable
+          kind="organization"
+          rows={overview.organizations}
+          emptyLabel="No organizations have been registered yet."
+        />
+      </section>
+
+      <section className={styles.section}>
+        <div>
+          <h2 className={styles.sectionTitle}>Independent lawyers</h2>
+          <p className={styles.sectionHint}>Personal storage allocations for lawyers who are not in a firm.</p>
+        </div>
+        <StorageTable
+          kind="lawyer"
+          rows={overview.independentUsers}
+          emptyLabel="No independent lawyers on the platform."
+        />
+      </section>
+    </div>
+  );
 }
 
 export const SuperAdmin = () => {
@@ -74,15 +258,22 @@ export const SuperAdmin = () => {
 
   return (
     <div className={styles.stack}>
-      <div>
+      <div className={styles.pageIntro}>
         <h1>Platform</h1>
-        <p className={styles.form}>Organizations, storage, Bar ID review, and audit. Case files stay private to each firm.</p>
+        <p>Organizations, storage, Bar ID review, and audit. Case files stay private to each firm.</p>
       </div>
-      <div className={styles.tabs}>
-        {(['organizations', 'storage', 'bar', 'quotas', 'audit'] as Tab[]).map((item) => (
-          <Button key={item} type="button" size="sm" variant={tab === item ? 'primary' : 'secondary'} onClick={() => setTab(item)}>
-            {item}
-          </Button>
+      <div className={styles.tabs} role="tablist" aria-label="Platform sections">
+        {TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            className={`${styles.tab} ${tab === item.id ? styles.tabActive : ''}`}
+            onClick={() => setTab(item.id)}
+          >
+            {item.label}
+          </button>
         ))}
       </div>
 
@@ -151,7 +342,15 @@ export const SuperAdmin = () => {
       )}
 
       {tab === 'storage' && (
-        storage.isLoading ? <Spinner /> : <pre>{JSON.stringify(storage.data, null, 2)}</pre>
+        storage.isLoading ? (
+          <Spinner />
+        ) : storage.isError ? (
+          <div className={styles.errorState}>{apiErrorMessage(storage.error, 'Could not load storage overview.')}</div>
+        ) : storage.data ? (
+          <StorageDashboard overview={storage.data} />
+        ) : (
+          <div className={styles.emptyState}>No storage data is available yet.</div>
+        )
       )}
 
       {tab === 'bar' && (

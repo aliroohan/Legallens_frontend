@@ -89,22 +89,20 @@ export const Cases = () => {
         </div>
 
         <div className={styles.filters}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Filter size={16} color="var(--text-secondary)" />
-            <select
-              className={styles.select}
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value as CaseStatus | '');
-                setPage(1);
-              }}
-              aria-label="Filter by status"
-            >
-              <option value="">All Statuses</option>
-              <option value="Open">Open</option>
-              <option value="Closed">Closed</option>
-            </select>
-          </div>
+          <Filter size={40} color="var(--text-secondary)" />
+          <select
+            className={styles.select}
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value as CaseStatus | '');
+              setPage(1);
+            }}
+            aria-label="Filter by status"
+          >
+            <option value="">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="Closed">Closed</option>
+          </select>
 
           <select
             className={styles.select}

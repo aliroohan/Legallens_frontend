@@ -77,6 +77,7 @@ export interface Case {
   description?: string;
   status: CaseStatus;
   fileCount: number;
+  lastActivityAt?: string;
   lawyerId: string;
   organizationId?: string;
   createdAt: string;
@@ -201,6 +202,26 @@ export interface Organization {
   remainingStorageBytes: number;
   monthlyForensicLimit: number;
   currentMonthForensicRuns: number;
+}
+
+export interface StorageTenant {
+  orgId?: string;
+  userId?: string;
+  name: string;
+  email?: string;
+  allocatedStorageBytes: number;
+  usedStorageBytes: number;
+  remainingStorageBytes: number;
+}
+
+export interface StorageOverview {
+  totalAllocatedStorageBytes: number;
+  totalUsedStorageBytes: number;
+  remainingStorageBytes: number;
+  organizationsCount: number;
+  independentUsersCount: number;
+  organizations: StorageTenant[];
+  independentUsers: StorageTenant[];
 }
 
 export interface CaseReport {
