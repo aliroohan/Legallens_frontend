@@ -8,21 +8,26 @@ import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import type { ForensicResult, ModuleResult } from '../../types';
-import { LABEL_MEANING, MODULE_TITLES, fusionLine, summarizeResults } from '../../utils/forensics';
+import { LABEL_MEANING, MODULE_TITLES, fusionLine, summarizeResults, MODULE_KEYS } from '../../utils/forensics';
 import { apiErrorMessage } from '../../utils/homePath';
 import styles from './CaseWorkspace.module.css';
 
-const MODULE_KEYS = ['exif', 'ela', 'copyMove', 'noise', 'lighting', 'deepfake'] as const;
 
 function ModuleCard({ moduleKey, result }: { moduleKey: string; result: ModuleResult }) {
   const title = MODULE_TITLES[moduleKey] || result.details?.sourceName || 'Module';
+  const inconclusive = result.details?.inconclusive === true;
+  const badgeLabel = inconclusive ? 'inconclusive' : result.status.replace('_', ' ');
   return (
     <div className={styles.infoCard}>
       <div className={styles.detailRow}>
         <h3 className={styles.cardTitle}>{title}</h3>
-        <StatusBadge label={result.status.replace('_', ' ')} tone={result.status === 'success' ? 'success' : result.status === 'failed' ? 'danger' : 'neutral'} />
+        <StatusBadge label={badgeLabel} tone={result.status === 'success' ? 'success' : result.status === 'failed' ? 'danger' : 'neutral'} />
       </div>
-      <p className={styles.muted}>Score {result.subScore === null ? 'n/a' : result.subScore.toFixed(2)}</p>
+      <p className={styles.muted}>
+        {inconclusive
+          ? 'Inconclusive: not enough evidence'
+          : `Score ${result.subScore === null ? 'n/a' : result.subScore.toFixed(2)}`}
+      </p>
       <p>{result.explanation}</p>
       {result.heatmapBase64 && (
         <img className={styles.heatmap} alt={`${title} visualization`} src={`data:image/png;base64,${result.heatmapBase64}`} />

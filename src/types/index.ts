@@ -134,9 +134,10 @@ export interface ModuleResult {
   subScore: number | null;
   explanation: string;
   heatmapBase64?: string | null;
-  details?: {
+    details?: {
     sourceName?: string;
     findings?: string[];
+    inconclusive?: boolean;
   };
 }
 
@@ -155,6 +156,7 @@ export interface ForensicResult {
     splicing?: ModuleResult;
     lighting: ModuleResult;
     deepfake: ModuleResult;
+    lightingShadow?: ModuleResult;
   };
   errorMessage?: string;
   analyzedAt?: string;

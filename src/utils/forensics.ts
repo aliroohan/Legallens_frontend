@@ -6,14 +6,18 @@ export const LABEL_MEANING: Record<AuthenticityLabel, string> = {
   'Highly Manipulated': 'Several checks found strong signs the image was altered.',
 };
 
+// Every forensic module the UI renders, in display order. Shared by the Evidence and Forensics
+// panels so a new module only has to be added here.
+export const MODULE_KEYS = ['exif', 'ela', 'copyMove', 'noise', 'lighting', 'deepfake', 'lightingShadow'] as const;
+
 export const MODULE_TITLES: Record<string, string> = {
   exif: 'Metadata',
   ela: 'Error-level analysis',
   copyMove: 'Copy-move',
   noise: 'Noise',
   splicing: 'Splicing',
-  lighting: 'Splicing',
   deepfake: 'Compression artifacts',
+  lightingShadow: 'Lighting & shadow',
 };
 
 export function fusionLine(score: number | null): string {
