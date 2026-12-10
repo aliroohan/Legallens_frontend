@@ -10,10 +10,9 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import type { EvidenceFile, FileCategory, ForensicResult, ModuleResult } from '../../types';
 import { apiErrorMessage } from '../../utils/homePath';
-import { LABEL_MEANING, MODULE_TITLES } from '../../utils/forensics';
+import { LABEL_MEANING, MODULE_TITLES, MODULE_KEYS } from '../../utils/forensics';
 import styles from './CaseWorkspace.module.css';
 
-const MODULE_KEYS = ['exif', 'ela', 'copyMove', 'noise', 'lighting', 'deepfake'] as const;
 
 const CATEGORIES: Array<{
   id: FileCategory;
