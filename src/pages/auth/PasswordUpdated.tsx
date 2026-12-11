@@ -13,7 +13,7 @@ export const PasswordUpdated = () => {
         </div>
 
         <div className={styles.header}>
-          <h2 className={styles.title} style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2 className={styles.title}>
             Password Updated
           </h2>
           <p className={styles.subtitle}>

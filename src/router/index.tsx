@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { PrivateRoute, VerifiedRoute, GuestRoute } from './guards';
 
 // Auth pages
+import { AuthLanding } from '../pages/auth/AuthLanding';
 import { SignIn } from '../pages/auth/SignIn';
 import { Register } from '../pages/auth/Register';
 import { ForgotPassword } from '../pages/auth/ForgotPassword';
@@ -20,24 +21,18 @@ import { SuperAdmin } from '../pages/admin/SuperAdmin';
 import { OrgAdmin } from '../pages/org/OrgAdmin';
 
 export const router = createBrowserRouter([
-  // ── Root redirect ───────────────────────────────────────────
+  // ── Public & guest-only auth routes ─────────────────────────
   {
-    index: true,
-    element: <Navigate to="/auth/signin" replace />,
-  },
-
-  // ── Auth routes (guest only) ────────────────────────────────
-  {
-    path: '/auth',
     element: <GuestRoute />,
     children: [
-      { index: true, element: <Navigate to="/auth/signin" replace /> },
-      { path: 'signin', element: <SignIn /> },
-      { path: 'register', element: <Register /> },
-      { path: 'forgot-password', element: <ForgotPassword /> },
-      { path: 'reset-email-sent', element: <ResetEmailSent /> },
-      { path: 'reset-password', element: <ResetPassword /> },
-      { path: 'password-updated', element: <PasswordUpdated /> },
+      { path: '/', element: <AuthLanding /> },
+      { path: '/auth', element: <Navigate to="/auth/signin" replace /> },
+      { path: '/auth/signin', element: <SignIn /> },
+      { path: '/auth/register', element: <Register /> },
+      { path: '/auth/forgot-password', element: <ForgotPassword /> },
+      { path: '/auth/reset-email-sent', element: <ResetEmailSent /> },
+      { path: '/auth/reset-password', element: <ResetPassword /> },
+      { path: '/auth/password-updated', element: <PasswordUpdated /> },
     ],
   },
 

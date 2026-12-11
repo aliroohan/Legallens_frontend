@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
-import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { InputField } from '../../components/ui/InputField';
 import { Button } from '../../components/ui/Button';
@@ -11,7 +11,7 @@ import { useLogin } from '../../hooks/auth/useLogin';
 import styles from './AuthPages.module.css';
 
 const signInSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: z.string().trim().email('Enter a valid email'),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -34,19 +34,14 @@ export const SignIn = () => {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout activeTab="signin">
       <div className={styles.container}>
-        <div className={styles.header}>
-          <h2 className={styles.title}>Welcome Back</h2>
-          <p className={styles.subtitle}>
-            Sign in to access your digital evidence workspace
-          </p>
-        </div>
+        <h2 className={styles.title}>Welcome back</h2>
 
         <form onSubmit={handleSubmit(onSubmit)} className={styles.form} noValidate>
           <InputField
             id="email"
-            label="Email Address"
+            label="Email"
             type="email"
             placeholder="lawyer@firm.com"
             autoComplete="email"
@@ -58,7 +53,7 @@ export const SignIn = () => {
             id="password"
             label="Password"
             type={showPassword ? 'text' : 'password'}
-            placeholder="••••••••••••"
+            placeholder="••••••••"
             autoComplete="current-password"
             error={errors.password?.message}
             rightElement={
@@ -83,13 +78,7 @@ export const SignIn = () => {
             {...register('password')}
           />
 
-          <div className={styles.optionsRow}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <ShieldCheck size={16} color="var(--sage-mid)" />
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
-                Encrypted Session
-              </span>
-            </div>
+          <div className={styles.optionsRow} style={{ justifyContent: 'flex-end' }}>
             <Link to="/auth/forgot-password" className={styles.forgotLink}>
               Forgot password?
             </Link>
@@ -105,13 +94,6 @@ export const SignIn = () => {
             Sign In
           </Button>
         </form>
-
-        <div className={styles.footer}>
-          Don't have an account?
-          <Link to="/auth/register" className={styles.footerLink}>
-            Register
-          </Link>
-        </div>
       </div>
     </AuthLayout>
   );

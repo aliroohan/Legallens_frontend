@@ -1,22 +1,23 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
   width: 100%;
 }
 
 .header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
 .title {
-  font-family: var(--font-sans);
-  font-size: var(--text-3xl);
-  font-weight: var(--fw-bold);
-  color: var(--text-primary);
+  font-family: 'Cormorant Garamond', 'Newsreader', Georgia, serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--brand-text);
   letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .subtitle {
@@ -28,7 +29,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .modeToggle {
@@ -110,16 +111,13 @@
 }
 
 .stateCard {
-  background: var(--surface-white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8);
+  background: transparent;
+  padding: var(--space-2) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--space-5);
-  box-shadow: var(--shadow-sm);
+  gap: var(--space-4);
 }
 
 .iconCircle {
