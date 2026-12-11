@@ -27,10 +27,15 @@
 }
 
 .stageBlurred {
-  filter: blur(8px);
-  transform: scale(1.015);
+  filter: blur(6px);
+  transform: scale(1.01);
   pointer-events: none;
   user-select: none;
+}
+
+.stageBlurred .col,
+.stageBlurred .col::after {
+  animation-play-state: paused;
 }
 
 /* ── Animated Dark-to-Light Green Architectural Bars Moving to the Middle ── */
@@ -45,6 +50,7 @@
   display: flex;
   pointer-events: none;
   z-index: 0;
+  contain: strict;
 }
 
 .leftColumns {
@@ -60,9 +66,8 @@
   height: 100%;
   position: relative;
   overflow: hidden;
-  background-size: 100% 300%;
   transform-origin: center bottom;
-  will-change: background-position, opacity, transform;
+  will-change: opacity, transform;
   animation: greenBarWave 1.8s ease-in-out infinite;
 }
 
@@ -73,11 +78,12 @@
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(216, 245, 206, 0.78) 46%,
-    rgba(255, 255, 255, 0.92) 52%,
+    rgba(216, 245, 206, 0.72) 46%,
+    rgba(255, 255, 255, 0.88) 52%,
     rgba(255, 255, 255, 0) 100%
   );
-  transform: translateY(-100%);
+  transform: translate3d(0, -100%, 0);
+  will-change: transform, opacity;
   animation: greenBarSweep 1.8s linear infinite;
   animation-delay: inherit;
   pointer-events: none;
@@ -178,30 +184,28 @@
 @keyframes greenBarWave {
   0%,
   100% {
-    background-position: 50% 0%;
-    opacity: 0.35;
-    transform: scaleY(0.76);
+    opacity: 0.42;
+    transform: scale3d(1, 0.78, 1);
   }
   45% {
-    background-position: 50% 100%;
     opacity: 1;
-    transform: scaleY(1);
+    transform: scale3d(1, 1, 1);
   }
 }
 
 @keyframes greenBarSweep {
   0% {
-    transform: translateY(-100%);
+    transform: translate3d(0, -100%, 0);
     opacity: 0;
   }
   20% {
-    opacity: 0.95;
+    opacity: 0.9;
   }
   80% {
-    opacity: 0.55;
+    opacity: 0.5;
   }
   100% {
-    transform: translateY(100%);
+    transform: translate3d(0, 100%, 0);
     opacity: 0;
   }
 }
@@ -247,16 +251,13 @@
   gap: 32px;
 }
 
-.navLink {
+.navLabel {
   font-size: 14px;
   font-weight: var(--fw-medium);
   color: var(--text-secondary);
-  transition: color var(--transition-fast);
   padding: 4px 2px;
-}
-
-.navLink:hover {
-  color: var(--sage-dark);
+  cursor: default;
+  user-select: none;
 }
 
 .navActions {
@@ -321,22 +322,10 @@
   font-style: italic;
   font-weight: 600;
   letter-spacing: -0.02em;
-  background: linear-gradient(120deg, #1b361c 0%, #2f4f2f 35%, #558057 70%, #2f4f2f 100%);
-  background-size: 220% 100%;
+  background: linear-gradient(120deg, #1b361c 0%, #2f4f2f 45%, #558057 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: textShimmer 8s ease-in-out infinite;
-}
-
-@keyframes textShimmer {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
 }
 
 .subtitle {
@@ -446,11 +435,9 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-6) var(--space-4);
-  background: rgba(34, 48, 38, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(34, 48, 38, 0.24);
   overflow-y: auto;
-  animation: backdropFade 180ms ease-out;
+  animation: backdropFade 160ms ease-out;
 }
 
 .modalCard {
