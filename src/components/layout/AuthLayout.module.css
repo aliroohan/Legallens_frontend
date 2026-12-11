@@ -247,16 +247,13 @@
   gap: 32px;
 }
 
-.navLink {
+.navLabel {
   font-size: 14px;
   font-weight: var(--fw-medium);
   color: var(--text-secondary);
-  transition: color var(--transition-fast);
   padding: 4px 2px;
-}
-
-.navLink:hover {
-  color: var(--sage-dark);
+  cursor: default;
+  user-select: none;
 }
 
 .navActions {

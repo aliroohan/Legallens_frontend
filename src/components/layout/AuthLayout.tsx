@@ -17,11 +17,7 @@ interface AuthLayoutProps {
   closable?: boolean;
 }
 
-const NAV_LINKS = [
-  { label: 'Forensics', target: '/auth/signin' },
-  { label: 'Vault', target: '/auth/signin' },
-  { label: 'Security', target: '/auth/signin' },
-];
+const NAV_ITEMS = ['Forensics', 'Vault', 'Security'];
 
 const CAPABILITY_BADGES = [
   { icon: Camera, label: 'Error Level Analysis' },
@@ -108,18 +104,13 @@ export const AuthLayout = ({
             <span className={styles.brandWordmark}>Legalens</span>
           </Link>
 
-          <nav className={styles.navLinks} aria-label="Primary">
-            {NAV_LINKS.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                className={styles.navLink}
-                onClick={() => navigate(item.target)}
-              >
-                {item.label}
-              </button>
+          <div className={styles.navLinks} aria-label="Core capabilities">
+            {NAV_ITEMS.map((label) => (
+              <span key={label} className={styles.navLabel}>
+                {label}
+              </span>
             ))}
-          </nav>
+          </div>
 
           <div className={styles.navActions}>
             <button
