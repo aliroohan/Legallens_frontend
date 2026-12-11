@@ -116,7 +116,7 @@ export const AuthLayout = ({
             <button
               type="button"
               className={styles.navCta}
-              onClick={() => navigate('/auth/signin')}
+              onClick={() => navigate('/auth/register')}
             >
               Get started
             </button>
