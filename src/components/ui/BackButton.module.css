@@ -1,0 +1,22 @@
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 1px solid rgba(10, 31, 77, 0.25);
+  color: #0a1f4d;
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.backBtn:hover {
+  border-color: #2459c9;
+  color: #2459c9;
+  transform: translateX(-2px);
+}

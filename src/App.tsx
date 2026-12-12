@@ -38,14 +38,14 @@ export default function App() {
           },
           success: {
             iconTheme: {
-              primary: '#047857',
-              secondary: '#ECFDF5',
+              primary: 'var(--status-success-text)',
+              secondary: 'var(--surface-white)',
             },
           },
           error: {
             iconTheme: {
-              primary: '#B42318',
-              secondary: '#FEF3F2',
+              primary: 'var(--status-danger-text)',
+              secondary: 'var(--surface-white)',
             },
           },
         }}

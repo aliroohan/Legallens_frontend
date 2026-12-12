@@ -4,10 +4,21 @@
   gap: var(--space-6);
 }
 
-.pageIntro p {
-  color: var(--text-secondary);
-  margin-top: var(--space-1);
-  max-width: 640px;
+.pageIntro h1 {
+  font-family: var(--font-brand);
+  font-size: 34px;
+  letter-spacing: -0.04em;
+  font-weight: var(--fw-bold);
+}
+
+.metricCard {
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-fast);
+}
+
+.metricCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .tabs {
@@ -89,10 +100,10 @@
 select {
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
+  border-radius: 12px;
+  padding: 10px 36px 10px 12px;
   font: inherit;
-  background: var(--surface-white);
+  background-color: var(--surface-white);
 }
 
 .metricsGrid {

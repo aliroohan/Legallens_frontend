@@ -26,7 +26,7 @@ export const VerificationPending = () => {
             Verification in Progress
           </h2>
           <p className={styles.subtitle}>
-            Your Bar Council credentials and identity are currently being verified by our compliance team.
+            Your Bar ID is being reviewed.
           </p>
         </div>
 

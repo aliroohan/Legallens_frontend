@@ -15,11 +15,12 @@
   font-size: var(--text-sm);
   text-decoration: none;
   font-weight: var(--fw-medium);
-  transition: color var(--duration-fast);
+  transition: color var(--duration-fast), transform var(--duration-fast);
 }
 
 .backLink:hover {
   color: var(--text-primary);
+  transform: translateX(-2px);
 }
 
 .header {
@@ -29,10 +30,11 @@
 }
 
 .title {
-  font-size: var(--text-3xl);
+  font-family: var(--font-brand);
+  font-size: 34px;
   font-weight: var(--fw-bold);
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
 }
 
 .subtitle {
@@ -79,10 +81,10 @@
 
 .select {
   height: 44px;
-  padding: 0 var(--space-4);
-  background: var(--surface-white);
+  padding: 0 36px 0 var(--space-4);
+  background-color: var(--surface-white);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 12px;
   font-family: var(--font-sans);
   font-size: var(--text-base);
   color: var(--text-primary);
@@ -93,7 +95,7 @@
 
 .select:focus {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(47, 79, 47, 0.08);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
 }
 
 .textarea {
@@ -113,7 +115,7 @@
 
 .textarea:focus {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(47, 79, 47, 0.08);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
 }
 
 .actions {

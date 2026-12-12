@@ -22,7 +22,7 @@ export const VerificationFailed = () => {
             Verification Unsuccessful
           </h2>
           <p className={styles.subtitle}>
-            We were unable to verify your Bar Council ID against official regulatory registries.
+            This Bar ID could not be verified.
           </p>
         </div>
 

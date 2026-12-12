@@ -128,7 +128,7 @@ function StorageDashboard({ overview }: { overview: StorageOverview }) {
             <div className={styles.metricIcon}><HardDrive size={18} /></div>
           </div>
           <span className={styles.metricValue}>{formatBytes(overview.totalAllocatedStorageBytes)}</span>
-          <span className={styles.metricMeta}>Across all firms and independents</span>
+          <span className={styles.metricMeta}>Total quota</span>
         </div>
         <div className={styles.metricCard}>
           <div className={styles.metricHeader}>
@@ -144,7 +144,7 @@ function StorageDashboard({ overview }: { overview: StorageOverview }) {
             <div className={styles.metricIcon}><HardDrive size={18} /></div>
           </div>
           <span className={styles.metricValue}>{formatBytes(overview.remainingStorageBytes)}</span>
-          <span className={styles.metricMeta}>Available for evidence uploads</span>
+          <span className={styles.metricMeta}>Still free</span>
         </div>
         <div className={styles.metricCard}>
           <div className={styles.metricHeader}>
@@ -260,7 +260,6 @@ export const SuperAdmin = () => {
     <div className={styles.stack}>
       <div className={styles.pageIntro}>
         <h1>Platform</h1>
-        <p>Organizations, storage, Bar ID review, and audit. Case files stay private to each firm.</p>
       </div>
       <div className={styles.tabs} role="tablist" aria-label="Platform sections">
         {TABS.map((item) => (

@@ -1,28 +1,30 @@
 .spinner {
-  border-radius: var(--radius-full);
-  border-style: solid;
-  border-color: var(--sage-soft);
-  border-top-color: var(--sage-dark);
-  animation: spin 0.75s linear infinite;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0a1f4d;
   flex-shrink: 0;
 }
 
+.lens {
+  color: #0a1f4d;
+  animation: lensOrbit 1.4s linear infinite;
+}
+
 .sm {
-  width: 16px;
-  height: 16px;
-  border-width: 2px;
+  width: 28px;
+  height: 28px;
 }
 
 .md {
-  width: 24px;
-  height: 24px;
-  border-width: 3px;
+  width: 40px;
+  height: 40px;
 }
 
 .lg {
-  width: 36px;
-  height: 36px;
-  border-width: 3px;
+  width: 56px;
+  height: 56px;
 }
 
 .pageSpinner {
@@ -33,6 +35,17 @@
   width: 100%;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+@keyframes lensOrbit {
+  from {
+    transform: rotate(0deg) translateX(5px) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(5px) rotate(-360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens {
+    animation: none;
+  }
 }

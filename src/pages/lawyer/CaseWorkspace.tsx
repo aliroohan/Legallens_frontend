@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
-  ArrowLeft,
   Folder,
   FileCheck2,
   Cpu,
@@ -12,6 +11,7 @@ import {
   ShieldCheck,
   FileText,
 } from 'lucide-react';
+import { BackButton } from '../../components/ui/BackButton';
 import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Spinner } from '../../components/ui/Spinner';
@@ -72,8 +72,8 @@ export const CaseWorkspace = () => {
     return (
       <div className={styles.emptyArea}>
         <Folder size={48} color="var(--sage-mid)" />
-        <h2>Case Not Found</h2>
-        <p>The requested case file does not exist or you do not have permission to access it.</p>
+        <h2>Case not found</h2>
+        <p>This case is unavailable.</p>
         <Link to="/cases" style={{ textDecoration: 'none' }}>
           <Button variant="primary" size="md">
             Return to Cases
@@ -85,9 +85,7 @@ export const CaseWorkspace = () => {
 
   return (
     <div className={styles.container}>
-      <Link to="/cases" className={styles.backLink}>
-        <ArrowLeft size={16} /> Back to Cases
-      </Link>
+      <BackButton to="/cases" label="Cases" />
 
       {/* Case Header Card */}
       <div className={styles.headerCard}>
@@ -110,7 +108,7 @@ export const CaseWorkspace = () => {
 
           <div className={styles.headerActions}>
             <Button variant="secondary" size="sm" onClick={() => setEditing((value) => !value)}>
-              {editing ? 'Hide edit' : 'Edit details'}
+              {editing ? 'Done' : 'Edit'}
             </Button>
             <Button
               variant="secondary"
@@ -118,7 +116,7 @@ export const CaseWorkspace = () => {
               onClick={handleToggleStatus}
               isLoading={updateCase.isPending}
             >
-              {currentCase.status === 'Open' ? 'Close Case' : 'Reopen Case'}
+              {currentCase.status === 'Open' ? 'Close' : 'Reopen'}
             </Button>
             <Button
               variant="primary"
@@ -126,7 +124,7 @@ export const CaseWorkspace = () => {
               icon={<Upload size={14} />}
               onClick={() => setActiveTab('evidence')}
             >
-              Upload Evidence
+              Upload
             </Button>
           </div>
         </div>
@@ -150,7 +148,7 @@ export const CaseWorkspace = () => {
             className={`${styles.tab} ${activeTab === 'evidence' ? styles.tabActive : ''}`}
             onClick={() => setActiveTab('evidence')}
           >
-            <FileCheck2 size={16} /> Evidence Files
+            <FileCheck2 size={16} /> Evidence
             <span className={styles.tabBadge}>{currentCase.fileCount ?? 0}</span>
           </button>
 
@@ -161,7 +159,7 @@ export const CaseWorkspace = () => {
             className={`${styles.tab} ${activeTab === 'forensics' ? styles.tabActive : ''}`}
             onClick={() => setActiveTab('forensics')}
           >
-            <Cpu size={16} /> Forensic Reports
+            <Cpu size={16} /> Reports
           </button>
 
           <button
@@ -171,7 +169,7 @@ export const CaseWorkspace = () => {
             className={`${styles.tab} ${activeTab === 'history' ? styles.tabActive : ''}`}
             onClick={() => setActiveTab('history')}
           >
-            <History size={16} /> Case History
+            <History size={16} /> History
           </button>
         </div>
       </div>
@@ -209,24 +207,24 @@ export const CaseWorkspace = () => {
           <div className={styles.grid2}>
             <div className={styles.infoCard}>
               <h3 className={styles.cardTitle}>
-                <FileText size={18} color="var(--sage-dark)" /> Description & Matter Notes
+                <FileText size={18} color="var(--sage-dark)" /> Notes
               </h3>
               <p className={styles.acceptNote}>
-                {currentCase.description || 'No descriptive notes added for this case matter yet.'}
+                {currentCase.description || 'No notes yet.'}
               </p>
             </div>
 
             <div className={styles.infoCard}>
               <h3 className={styles.cardTitle}>
-                <ShieldCheck size={18} color="var(--sage-dark)" /> Case Metadata
+                <ShieldCheck size={18} color="var(--sage-dark)" /> Details
               </h3>
               <div className={styles.detailList}>
                 <div className={styles.detailRow}>
-                  <span className={styles.detailLabel}>Client Name</span>
+                  <span className={styles.detailLabel}>Client</span>
                   <span className={styles.detailValue}>{currentCase.clientName}</span>
                 </div>
                 <div className={styles.detailRow}>
-                  <span className={styles.detailLabel}>Matter Category</span>
+                  <span className={styles.detailLabel}>Type</span>
                   <span className={styles.detailValue}>{currentCase.matterType}</span>
                 </div>
                 <div className={styles.detailRow}>
@@ -234,7 +232,7 @@ export const CaseWorkspace = () => {
                   <span className={styles.detailValue}>{currentCase.status}</span>
                 </div>
                 <div className={styles.detailRow}>
-                  <span className={styles.detailLabel}>Files Stored</span>
+                  <span className={styles.detailLabel}>Files</span>
                   <span className={styles.detailValue}>{currentCase.fileCount ?? 0}</span>
                 </div>
                 <div className={styles.detailRow}>
@@ -244,7 +242,7 @@ export const CaseWorkspace = () => {
                   </span>
                 </div>
                 <div className={styles.detailRow}>
-                  <span className={styles.detailLabel}>Last Activity</span>
+                  <span className={styles.detailLabel}>Updated</span>
                   <span className={styles.detailValue}>
                     {currentCase.lastActivityAt ? new Date(currentCase.lastActivityAt).toLocaleString() : '—'}
                   </span>

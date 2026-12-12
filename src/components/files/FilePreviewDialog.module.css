@@ -2,7 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(22, 32, 22, 0.55);
+  background: rgba(3, 7, 18, 0.76);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -61,7 +62,7 @@
 .stage {
   overflow: auto;
   padding: var(--space-6);
-  background: #d9d9d6;
+  background: #070c18;
   min-height: 320px;
   display: flex;
   justify-content: center;
@@ -116,7 +117,7 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #d9d9d6;
+  background: #070c18;
   padding: var(--space-2) 0;
 }
 

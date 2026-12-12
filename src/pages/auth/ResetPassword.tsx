@@ -70,10 +70,7 @@ export const ResetPassword = () => {
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <KeyRound size={22} color="var(--sage-dark)" />
           </div>
-          <h2 className={styles.title}>Set New Password</h2>
-          <p className={styles.subtitle}>
-            Your new password must be at least 8 characters long.
-          </p>
+          <h2 className={styles.title}>New password</h2>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className={styles.form} noValidate>

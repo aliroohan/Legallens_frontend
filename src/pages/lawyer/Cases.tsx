@@ -3,13 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
   Search,
-  Filter,
   FolderOpen,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { FilterSelect } from '../../components/ui/FilterSelect';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import { useCases } from '../../hooks/cases/useCases';
@@ -60,10 +59,7 @@ export const Cases = () => {
       {/* Header */}
       <div className={styles.headerRow}>
         <div className={styles.titleGroup}>
-          <h1 className={styles.title}>Legal Cases</h1>
-          <p className={styles.subtitle}>
-            Manage and examine evidence dossiers across active legal matters
-          </p>
+          <h1 className={styles.title}>Cases</h1>
         </div>
         <Button
           variant="primary"
@@ -82,44 +78,39 @@ export const Cases = () => {
           <input
             type="text"
             className={styles.searchInput}
-            placeholder="Search by title, client, or case #..."
+            placeholder="Search cases"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         <div className={styles.filters}>
-          <Filter size={40} color="var(--text-secondary)" />
-          <select
-            className={styles.select}
+          <FilterSelect
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as CaseStatus | '');
+            ariaLabel="Filter by status"
+            options={[
+              { value: '', label: 'All Statuses' },
+              { value: 'Open', label: 'Open' },
+              { value: 'Closed', label: 'Closed' },
+            ]}
+            onChange={(val) => {
+              setStatus(val as CaseStatus | '');
               setPage(1);
             }}
-            aria-label="Filter by status"
-          >
-            <option value="">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="Closed">Closed</option>
-          </select>
+          />
 
-          <select
-            className={styles.select}
+          <FilterSelect
             value={matterType}
-            onChange={(e) => {
-              setMatterType(e.target.value as MatterType | '');
+            ariaLabel="Filter by matter type"
+            options={[
+              { value: '', label: 'All Matter Types' },
+              ...matterTypes.map((type) => ({ value: type, label: type })),
+            ]}
+            onChange={(val) => {
+              setMatterType(val as MatterType | '');
               setPage(1);
             }}
-            aria-label="Filter by matter type"
-          >
-            <option value="">All Matter Types</option>
-            {matterTypes.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
+          />
         </div>
       </div>
 
@@ -134,13 +125,8 @@ export const Cases = () => {
           <div className={styles.emptyState}>
             <FolderOpen size={48} color="var(--sage-mid)" />
             <h3 style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--fw-semibold)' }}>
-              No cases found
+              {search || status || matterType ? 'Nothing matches' : 'No cases yet'}
             </h3>
-            <p style={{ maxWidth: '360px', fontSize: 'var(--text-sm)' }}>
-              {search || status || matterType
-                ? 'No cases match your current filters. Try resetting the search or filter options.'
-                : 'Get started by creating your first legal case file to store digital evidence.'}
-            </p>
             {!search && !status && !matterType && (
               <Button
                 variant="primary"
@@ -206,7 +192,7 @@ export const Cases = () => {
                           gap: '2px',
                         }}
                       >
-                        Open Workspace <ArrowRight size={12} />
+                        Open
                       </Link>
                     </td>
                   </tr>
