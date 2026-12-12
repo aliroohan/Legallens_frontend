@@ -116,12 +116,7 @@
   justify-content: center;
   width: 28px;
   height: 1.5px;
-  background: linear-gradient(
-    90deg,
-    rgba(59, 130, 246, 0.12),
-    rgba(37, 99, 235, 0.55),
-    rgba(59, 130, 246, 0.12)
-  );
+  background: var(--border-strong);
   flex-shrink: 0;
 }
 
@@ -130,8 +125,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14), 0 0 8px rgba(37, 99, 235, 0.35);
+  background: var(--accent-gradient);
+  box-shadow: 0 0 0 3px var(--sage-soft);
 }
 
 .tab {
@@ -150,18 +145,18 @@
 }
 
 .tab:hover {
-  color: #1d4ed8;
+  color: var(--sage-dark);
   background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(59, 130, 246, 0.18);
+  border-color: var(--border-strong);
   transform: translateY(-1px);
 }
 
 .tabActive {
-  color: #1d4ed8;
-  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-  border-color: rgba(37, 99, 235, 0.32);
+  color: var(--sage-dark);
+  background: linear-gradient(135deg, #ffffff 0%, var(--sage-light) 100%);
+  border-color: var(--border-strong);
   box-shadow:
-    0 4px 14px -2px rgba(37, 99, 235, 0.18),
+    0 4px 14px -2px var(--sage-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
   font-weight: var(--fw-semibold);
 }
@@ -255,8 +250,8 @@
 .floatingField input:focus,
 .floatingField select:focus,
 .floatingField textarea:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: var(--sage-dark);
+  box-shadow: 0 0 0 3px var(--sage-soft);
 }
 
 .floatingField label {
@@ -286,7 +281,7 @@
   transform: translateY(-50%);
   font-size: 12px;
   font-weight: 600;
-  color: #2563eb;
+  color: var(--sage-dark);
 }
 
 .cardTitle {

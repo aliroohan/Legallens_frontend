@@ -55,15 +55,15 @@
 
 /* ── Variants ── */
 .primary {
-  background: #2459c9;
+  background: var(--sage-dark);
   color: #ffffff;
-  border-color: #2459c9;
+  border-color: var(--sage-dark);
   box-shadow: none;
 }
 
 .primary:hover:not(:disabled) {
-  background: #1a45a8;
-  border-color: #1a45a8;
+  background: var(--sage-hover);
+  border-color: var(--sage-hover);
   box-shadow: none;
   transform: translateY(-1px);
 }

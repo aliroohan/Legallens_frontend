@@ -7,6 +7,7 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
+  Palette,
   Search,
   X,
 } from 'lucide-react';
@@ -43,6 +44,23 @@ export const AppHeader = () => {
   const [popover, setPopover] = useState<ActivePopover>('none');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [theme, setTheme] = useState<'blue' | 'purple' | 'green'>(() => {
+    const saved = localStorage.getItem('legallens_theme');
+    return saved === 'purple' || saved === 'green' ? saved : 'blue';
+  });
+
+  useEffect(() => {
+    if (theme === 'blue') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+    localStorage.setItem('legallens_theme', theme);
+  }, [theme]);
+
+  const cycleTheme = () => {
+    setTheme((prev) => (prev === 'blue' ? 'purple' : prev === 'purple' ? 'green' : 'blue'));
+  };
   const [scrolled, setScrolled] = useState(false);
 
   const headerRef = useRef<HTMLElement | null>(null);
@@ -189,6 +207,19 @@ export const AppHeader = () => {
 
         {/* ── Zone 3: Search, Notifications & Luminous Account Pill ── */}
         <div className={styles.actions}>
+          {/* Theme Switcher */}
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={cycleTheme}
+            title={`Theme: ${theme === 'blue' ? 'Blue' : theme === 'purple' ? 'Purple' : 'Green'} (click to switch)`}
+            aria-label="Switch website theme"
+            style={{ width: 'auto', padding: '0 10px', gap: 6, fontSize: 12, fontWeight: 600 }}
+          >
+            <Palette size={15} />
+            <span>{theme === 'blue' ? 'Blue' : theme === 'purple' ? 'Purple' : 'Green'}</span>
+          </button>
+
           {/* Expandable Search */}
           <div className={`${styles.searchBox} ${searchOpen ? styles.searchBoxOpen : ''}`}>
             <button

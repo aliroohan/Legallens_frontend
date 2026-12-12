@@ -317,13 +317,13 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
                   style={{
                     padding: '6px 14px',
                     borderRadius: 999,
-                    border: isActive ? '1px solid #2563eb' : '1px solid #cbd5e1',
-                    background: isActive ? '#2563eb' : '#ffffff',
+                    border: isActive ? '1px solid var(--sage-dark)' : '1px solid #cbd5e1',
+                    background: isActive ? 'var(--sage-dark)' : '#ffffff',
                     color: isActive ? '#ffffff' : '#0f172a',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
-                    boxShadow: isActive ? '0 4px 12px -2px rgba(37, 99, 235, 0.3)' : 'none',
+                    boxShadow: isActive ? '0 4px 12px -2px var(--sage-soft)' : 'none',
                     transition: 'all 150ms ease',
                   }}
                 >
@@ -435,8 +435,8 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
                         textAlign: 'left',
                         padding: '8px 10px',
                         borderRadius: 10,
-                        border: isSelected ? '1px solid #3b82f6' : '1px solid #e2e8f0',
-                        background: isSelected ? '#eff6ff' : '#f8fafc',
+                        border: isSelected ? '1px solid var(--sage-dark)' : '1px solid #e2e8f0',
+                        background: isSelected ? 'var(--sage-light)' : '#f8fafc',
                         cursor: 'pointer',
                       }}
                     >

@@ -233,7 +233,7 @@ export const Dashboard = () => {
                 cy="44"
                 r="35"
                 fill="none"
-                stroke="rgba(10, 31, 77, 0.14)"
+                stroke="var(--sage-soft)"
                 strokeWidth="8"
               />
               <circle
@@ -241,7 +241,7 @@ export const Dashboard = () => {
                 cy="44"
                 r="35"
                 fill="none"
-                stroke="#0a1f4d"
+                stroke="var(--sage-dark)"
                 strokeWidth="8"
                 strokeLinecap="round"
                 strokeDasharray="220"
@@ -290,18 +290,18 @@ export const Dashboard = () => {
             <path
               d="M4 34 C 28 34, 34 18, 56 22 C 78 26, 86 10, 112 16 C 134 22, 148 8, 172 10"
               fill="none"
-              stroke="rgba(125, 184, 255, 0.35)"
+              stroke="var(--sage-soft)"
               strokeWidth="2"
             />
             <path
               d="M4 34 C 28 34, 34 18, 56 22 C 78 26, 86 10, 112 16 C 134 22, 148 8, 172 10"
               fill="none"
-              stroke="#5ad1ff"
+              stroke="var(--blue-sky)"
               strokeWidth="2.2"
               strokeLinecap="round"
             />
-            <circle cx="172" cy="10" r="4" fill="#5ad1ff" />
-            <circle cx="172" cy="10" r="8" fill="rgba(90, 209, 255, 0.24)" />
+            <circle cx="172" cy="10" r="4" fill="var(--blue-sky)" />
+            <circle cx="172" cy="10" r="8" fill="var(--sage-soft)" />
           </svg>
         </article>
 
