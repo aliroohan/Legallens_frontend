@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -18,6 +18,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { useCase } from '../../hooks/cases/useCase';
 import { useUpdateCase } from '../../hooks/cases/useUpdateCase';
 import { casesApi } from '../../api/cases.api';
+import { filesApi } from '../../api/files.api';
 import { apiErrorMessage } from '../../utils/homePath';
 import { EvidencePanel } from './EvidencePanel';
 import { ForensicsPanel } from './ForensicsPanel';
@@ -36,7 +37,21 @@ export const CaseWorkspace = () => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [editing, setEditing] = useState(false);
+  const [closeModalOpen, setCloseModalOpen] = useState(false);
   const [confirmName, setConfirmName] = useState('');
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+
+  const quickUpload = useMutation({
+    mutationFn: (files: File[]) => filesApi.upload(caseId, files),
+    onSuccess: () => {
+      toast.success('Evidence uploaded.');
+      queryClient.invalidateQueries({ queryKey: ['files', caseId] });
+      queryClient.invalidateQueries({ queryKey: ['cases', caseId] });
+      queryClient.invalidateQueries({ queryKey: ['forensics', caseId] });
+      setActiveTab('evidence');
+    },
+    onError: (error) => toast.error(apiErrorMessage(error, 'Upload failed.')),
+  });
 
   const { data, isLoading } = useCase(caseId);
   const updateCase = useUpdateCase(caseId);
@@ -166,22 +181,35 @@ export const CaseWorkspace = () => {
 
         {activeTab !== 'reverse-search' && (
           <div className={styles.headerActions}>
-            <Button variant="secondary" size="sm" onClick={() => setEditing((value) => !value)}>
-              {editing ? 'Done' : 'Edit'}
+            <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+              Edit
             </Button>
             <Button
               variant="secondary"
               size="sm"
-              onClick={handleToggleStatus}
-              isLoading={updateCase.isPending}
+              onClick={() => setCloseModalOpen(true)}
             >
               {currentCase.status === 'Open' ? 'Close' : 'Reopen'}
             </Button>
+            <input
+              ref={uploadInputRef}
+              type="file"
+              multiple
+              hidden
+              onChange={(event) => {
+                const list = event.target.files;
+                if (list && list.length > 0) {
+                  quickUpload.mutate(Array.from(list));
+                }
+                event.target.value = '';
+              }}
+            />
             <Button
               variant="primary"
               size="sm"
               icon={<Upload size={14} />}
-              onClick={() => setActiveTab('evidence')}
+              isLoading={quickUpload.isPending}
+              onClick={() => uploadInputRef.current?.click()}
             >
               Upload
             </Button>
@@ -189,36 +217,158 @@ export const CaseWorkspace = () => {
         )}
       </div>
 
+      {/* Edit Case Modal */}
+      {editing && (
+        <div
+          onClick={() => setEditing(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.45)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 60,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <form
+            className={styles.infoCard}
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: 560, boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.24)' }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              updateCase.mutate(
+                {
+                  title: String(form.get('title') || ''),
+                  clientName: String(form.get('clientName') || ''),
+                  matterType: String(form.get('matterType') || 'Other') as MatterType,
+                  description: String(form.get('description') || ''),
+                },
+                { onSuccess: () => setEditing(false) }
+              );
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <h3 className={styles.cardTitle} style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#1d4ed8', margin: 0 }}>
+                Edit Case Details
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditing(false)}
+                style={{ border: 'none', background: 'transparent', fontSize: 18, color: '#64748b', cursor: 'pointer' }}
+              >
+                ×
+              </button>
+            </div>
+            <div className={styles.floatingGrid}>
+              <div className={styles.floatingField}>
+                <input
+                  id="edit-case-title"
+                  name="title"
+                  defaultValue={currentCase.title}
+                  placeholder=" "
+                  required
+                  maxLength={120}
+                />
+                <label htmlFor="edit-case-title">Case Title *</label>
+              </div>
+              <div className={styles.floatingField}>
+                <input
+                  id="edit-case-client"
+                  name="clientName"
+                  defaultValue={currentCase.clientName}
+                  placeholder=" "
+                  required
+                />
+                <label htmlFor="edit-case-client">Client Name *</label>
+              </div>
+              <div className={styles.floatingField}>
+                <select id="edit-case-matter" name="matterType" defaultValue={currentCase.matterType}>
+                  {matterTypes.map((type) => <option key={type}>{type}</option>)}
+                </select>
+                <label htmlFor="edit-case-matter">Matter Type</label>
+              </div>
+              <div className={`${styles.floatingField} ${styles.floatingFull}`}>
+                <textarea
+                  id="edit-case-desc"
+                  name="description"
+                  defaultValue={currentCase.description || ''}
+                  placeholder=" "
+                  maxLength={1000}
+                  rows={3}
+                />
+                <label htmlFor="edit-case-desc">Description</label>
+              </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" isLoading={updateCase.isPending}>
+                Save changes
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Close / Reopen Case Modal */}
+      {closeModalOpen && (
+        <div
+          onClick={() => setCloseModalOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.45)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 60,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <div
+            className={styles.infoCard}
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: 440, boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.24)' }}
+          >
+            <h3 className={styles.cardTitle} style={{ margin: 0 }}>
+              {currentCase.status === 'Open' ? 'Close Case' : 'Reopen Case'}
+            </h3>
+            <p className={styles.muted} style={{ margin: 0 }}>
+              {currentCase.status === 'Open'
+                ? `Are you sure you want to close "${currentCase.title}"? You can reopen it later.`
+                : `Are you sure you want to reopen "${currentCase.title}"?`}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setCloseModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                isLoading={updateCase.isPending}
+                onClick={() => {
+                  handleToggleStatus();
+                  setCloseModalOpen(false);
+                }}
+              >
+                {currentCase.status === 'Open' ? 'Close Case' : 'Reopen Case'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Tab Panels */}
       <div className={styles.tabContent}>
         {activeTab === 'overview' && (
           <div className={styles.tabContent}>
-            {editing && (
-              <form
-                className={styles.infoCard}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const form = new FormData(event.currentTarget);
-                  updateCase.mutate({
-                    title: String(form.get('title') || ''),
-                    clientName: String(form.get('clientName') || ''),
-                    matterType: String(form.get('matterType') || 'Other') as MatterType,
-                    description: String(form.get('description') || ''),
-                  });
-                }}
-              >
-                <h3 className={styles.cardTitle}>Edit case</h3>
-                <div className={styles.formGrid}>
-                  <input name="title" defaultValue={currentCase.title} required maxLength={120} />
-                  <input name="clientName" defaultValue={currentCase.clientName} required />
-                  <select name="matterType" defaultValue={currentCase.matterType}>
-                    {matterTypes.map((type) => <option key={type}>{type}</option>)}
-                  </select>
-                  <textarea name="description" defaultValue={currentCase.description || ''} maxLength={1000} rows={4} />
-                  <Button type="submit" size="sm" isLoading={updateCase.isPending}>Save changes</Button>
-                </div>
-              </form>
-            )}
             <div className={styles.grid2}>
               <div className={styles.infoCard}>
                 <h3 className={styles.cardTitle}>
