@@ -24,8 +24,10 @@ export const reportsApi = {
       const link = document.createElement('a');
       link.href = url;
       link.download = `legallens-${reportId}.pdf`;
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(url);
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       const data = (error as { response?: { data?: Blob } }).response?.data;
       if (data instanceof Blob) {
