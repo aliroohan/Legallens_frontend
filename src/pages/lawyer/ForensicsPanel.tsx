@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { ChevronDown, ChevronUp, FileDown, RefreshCw } from 'lucide-react';
 import { filesApi } from '../../api/files.api';
 import { forensicsApi } from '../../api/forensics.api';
 import { reportsApi } from '../../api/reports.api';
@@ -8,232 +9,537 @@ import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import type { ForensicResult, ModuleResult } from '../../types';
-import { LABEL_MEANING, MODULE_TITLES, fusionLine, summarizeResults, MODULE_KEYS } from '../../utils/forensics';
+import { MODULE_TITLES, fusionLine, MODULE_KEYS } from '../../utils/forensics';
 import { apiErrorMessage } from '../../utils/homePath';
 import styles from './CaseWorkspace.module.css';
 
-
-function ModuleCard({ moduleKey, result }: { moduleKey: string; result: ModuleResult }) {
-  const title = MODULE_TITLES[moduleKey] || result.details?.sourceName || 'Module';
-  const inconclusive = result.details?.inconclusive === true;
-  const badgeLabel = inconclusive ? 'inconclusive' : result.status.replace('_', ' ');
-  return (
-    <div className={styles.infoCard}>
-      <div className={styles.detailRow}>
-        <h3 className={styles.cardTitle}>{title}</h3>
-        <StatusBadge label={badgeLabel} tone={result.status === 'success' ? 'success' : result.status === 'failed' ? 'danger' : 'neutral'} />
-      </div>
-      <p className={styles.muted}>
-        {inconclusive
-          ? 'Inconclusive: not enough evidence'
-          : `Score ${result.subScore === null ? 'n/a' : result.subScore.toFixed(2)}`}
-      </p>
-      <p>{result.explanation}</p>
-      {result.heatmapBase64 && (
-        <img className={styles.heatmap} alt={`${title} visualization`} src={`data:image/png;base64,${result.heatmapBase64}`} />
-      )}
-    </div>
-  );
+function scoreColor(score: number | null): string {
+  if (score === null) return '#94a3b8';
+  if (score < 0.35) return '#10b981';
+  if (score < 0.7) return '#f59e0b';
+  return '#ef4444';
 }
 
 export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState('');
-  const [search, setSearch] = useState('');
+  const [activeModule, setActiveModule] = useState<string>('');
+  const [reportsOpen, setReportsOpen] = useState(false);
+  const [imageMenuOpen, setImageMenuOpen] = useState(false);
 
   const filesQuery = useQuery({ queryKey: ['files', caseId], queryFn: () => filesApi.list(caseId) });
   const resultsQuery = useQuery({
-    queryKey: ['forensics', caseId],
+    queryKey: ['forensics-case', caseId],
     queryFn: () => forensicsApi.listForCase(caseId),
-    refetchInterval: 8000,
   });
   const reportsQuery = useQuery({ queryKey: ['reports', caseId], queryFn: () => reportsApi.list(caseId) });
 
-  const images = (filesQuery.data ?? []).filter((file) => file.fileCategory === 'image');
-  const results = resultsQuery.data ?? [];
-  const summary = useMemo(() => summarizeResults(results), [results]);
-  const resultByFile = useMemo(() => new Map(results.map((result) => [result.fileId, result])), [results]);
+  const images = useMemo(
+    () => (filesQuery.data ?? []).filter((f) => f.fileCategory === 'image'),
+    [filesQuery.data]
+  );
 
-  const visibleImages = images.filter((image) => image.originalName.toLowerCase().includes(search.trim().toLowerCase()));
-  const activeId = selectedId || visibleImages[0]?.id || images[0]?.id || '';
-  const latest = resultByFile.get(activeId);
+  const activeId = selectedId || images[0]?.fileId || '';
+  const activeImage = images.find((img) => img.fileId === activeId);
+  const originalUrl =
+    (activeImage as { workingCopyPath?: string; storagePath?: string } | undefined)?.workingCopyPath ||
+    (activeImage as { storagePath?: string } | undefined)?.storagePath ||
+    '';
+
+  const latestByFile = useMemo(() => {
+    const map = new Map<string, ForensicResult>();
+    for (const item of resultsQuery.data ?? []) {
+      const prev = map.get(item.fileId);
+      const itemTime = new Date((item as { analyzedAt?: string; createdAt?: string }).analyzedAt || (item as { createdAt?: string }).createdAt || 0).getTime();
+      const prevTime = prev ? new Date((prev as { analyzedAt?: string; createdAt?: string }).analyzedAt || (prev as { createdAt?: string }).createdAt || 0).getTime() : -1;
+      if (!prev || itemTime > prevTime) {
+        map.set(item.fileId, item);
+      }
+    }
+    return map;
+  }, [resultsQuery.data]);
+
+  const latest = activeId ? latestByFile.get(activeId) : undefined;
 
   const analyze = useMutation({
     mutationFn: () => forensicsApi.analyze(activeId),
     onSuccess: () => {
-      toast.success('Analysis finished.');
-      queryClient.invalidateQueries({ queryKey: ['forensics', caseId] });
+      toast.success('Forensic analysis completed.');
+      queryClient.invalidateQueries({ queryKey: ['forensics-case', caseId] });
       queryClient.invalidateQueries({ queryKey: ['files', caseId] });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'Analysis could not be completed.')),
-  });
-
-  const reverse = useMutation({
-    mutationFn: () => forensicsApi.reverseSearch(activeId),
-    onSuccess: (data) => toast.success(data.message || 'Reverse search finished with no external matches.'),
-    onError: (error) => toast.error(apiErrorMessage(error, 'Reverse search failed.')),
+    onError: (error) => toast.error(apiErrorMessage(error, 'Analysis failed.')),
   });
 
   const exportReport = useMutation({
     mutationFn: () => reportsApi.exportCase(caseId),
     onSuccess: async (report) => {
-      toast.success('Report generated.');
+      toast.success('Report exported.');
       queryClient.invalidateQueries({ queryKey: ['reports', caseId] });
-      try {
+      if (report.reportId) {
         await reportsApi.download(caseId, report.reportId);
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'The report was saved, but the download failed.');
       }
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'Could not export the report.')),
+    onError: (error) => toast.error(apiErrorMessage(error, 'Failed to export report.')),
   });
 
   const downloadReport = async (reportId: string) => {
     try {
       await reportsApi.download(caseId, reportId);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not download the report.');
+      toast.error(apiErrorMessage(error, 'Unable to download report.'));
     }
   };
 
-  if (filesQuery.isLoading || resultsQuery.isLoading) {
-    return <div className={styles.emptyArea}><Spinner /></div>;
+  if (filesQuery.isLoading || resultsQuery.isLoading) return <Spinner />;
+
+  if (images.length === 0) {
+    return (
+      <div className={styles.emptyArea}>
+        <h3>No image evidence</h3>
+        <p>Upload an image in Evidence to run forensic analysis.</p>
+      </div>
+    );
   }
 
-  return (
-    <div className={styles.tabContent}>
-      <div className={styles.infoCard}>
-        <h3 className={styles.cardTitle}>Case outcome</h3>
-        <div className={styles.summaryGrid}>
-          <Stat label="Authentic" value={summary.authentic} />
-          <Stat label="Suspicious" value={summary.suspicious} />
-          <Stat label="Highly manipulated" value={summary.manipulated} />
-          <Stat label="Still running" value={summary.running} />
-          <Stat label="Failed" value={summary.failed} />
-        </div>
-        <div className={styles.legend}>
-          <p>The fusion score runs from 0 to 1. A higher score means more signs of manipulation.</p>
-          <p><strong>Authentic.</strong> {LABEL_MEANING.Authentic}</p>
-          <p><strong>Suspicious.</strong> {LABEL_MEANING.Suspicious}</p>
-          <p><strong>Highly Manipulated.</strong> {LABEL_MEANING['Highly Manipulated']}</p>
-        </div>
-      </div>
+  const availableModules = latest
+    ? MODULE_KEYS.filter((k) => Boolean(latest.modules[k]))
+    : [];
+  const selectedModKey =
+    (activeModule && availableModules.includes(activeModule as (typeof MODULE_KEYS)[number])
+      ? activeModule
+      : availableModules[0]) || '';
+  const selectedMod: ModuleResult | undefined =
+    latest && selectedModKey ? latest.modules[selectedModKey as (typeof MODULE_KEYS)[number]] : undefined;
 
-      {images.length === 0 ? (
-        <div className={styles.emptyArea}>
-          <h3>No images to analyze</h3>
-          <p>Upload an image on the Evidence Files tab. Documents, video, and audio stay in the vault without image analysis.</p>
-        </div>
-      ) : (
-        <>
-          <div className={styles.infoCard}>
-            <label className={styles.detailLabel} htmlFor="forensic-search">Find an image</label>
-            <input
-              id="forensic-search"
-              className={styles.searchInput}
-              value={search}
-              placeholder="Search by file name"
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <div className={styles.resultList}>
-              {visibleImages.length === 0 ? (
-                <p className={styles.muted}>No images match that search.</p>
-              ) : visibleImages.map((image) => {
-                const result = resultByFile.get(image.id);
+  const fusionScore = latest?.fusionScore ?? null;
+  const fusionPct = fusionScore === null ? 0 : Math.min(100, Math.max(0, Math.round(fusionScore * 100)));
+  const fusionRingColor = scoreColor(fusionScore);
+  const verdictTone =
+    latest?.authenticityLabel === 'Authentic'
+      ? 'success'
+      : latest?.authenticityLabel === 'Highly Manipulated'
+        ? 'danger'
+        : 'warning';
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      {/* Top Slim Command Bar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 14,
+          padding: '12px 16px',
+          background: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: 14,
+          boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.05)',
+        }}
+      >
+        {/* Left: Custom Evidence Dropdown */}
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#64748b' }}>Evidence</span>
+          <button
+            type="button"
+            onClick={() => setImageMenuOpen((v) => !v)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              padding: '7px 12px',
+              borderRadius: 11,
+              border: imageMenuOpen ? '1px solid #3b82f6' : '1px solid #cbd5e1',
+              background: '#f8fafc',
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#0f172a',
+              maxWidth: 260,
+              cursor: 'pointer',
+              boxShadow: imageMenuOpen ? '0 0 0 3px rgba(59, 130, 246, 0.12)' : 'none',
+            }}
+          >
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {activeImage?.originalName || 'Select image'}
+            </span>
+            <ChevronDown size={14} color="#64748b" />
+          </button>
+
+          {imageMenuOpen && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 6px)',
+                left: 62,
+                minWidth: 240,
+                maxWidth: 320,
+                padding: 6,
+                borderRadius: 14,
+                background: '#ffffff',
+                border: '1px solid #e2e8f0',
+                boxShadow: '0 12px 32px -8px rgba(15, 23, 42, 0.14)',
+                zIndex: 30,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2,
+              }}
+            >
+              {images.map((img) => {
+                const isSelected = img.fileId === activeId;
                 return (
                   <button
-                    key={image.id}
+                    key={img.fileId}
                     type="button"
-                    className={`${styles.resultButton} ${image.id === activeId ? styles.resultButtonActive : ''}`}
-                    onClick={() => setSelectedId(image.id)}
+                    onClick={() => {
+                      setSelectedId(img.fileId || '');
+                      setActiveModule('');
+                      setImageMenuOpen(false);
+                    }}
+                    style={{
+                      textAlign: 'left',
+                      padding: '8px 11px',
+                      borderRadius: 9,
+                      border: 'none',
+                      background: isSelected ? '#eff6ff' : 'transparent',
+                      color: isSelected ? '#1d4ed8' : '#0f172a',
+                      fontSize: 13,
+                      fontWeight: isSelected ? 600 : 500,
+                      cursor: 'pointer',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
                   >
-                    <span>
-                      <span className={styles.fileName}>{image.originalName}</span>
-                      <span className={styles.muted}> · {new Date(image.createdAt).toLocaleString()}</span>
-                    </span>
-                    <span className={styles.fileMeta}>
-                      <StatusBadge
-                        label={result?.authenticityLabel || image.processingStatus}
-                        tone={result?.authenticityLabel === 'Authentic' ? 'success' : result?.authenticityLabel === 'Highly Manipulated' ? 'danger' : result?.authenticityLabel === 'Suspicious' ? 'warning' : 'neutral'}
-                      />
-                      <span className={styles.muted}>{result?.fusionScore === null || result?.fusionScore === undefined ? 'No score' : result.fusionScore.toFixed(2)}</span>
-                    </span>
+                    {img.originalName}
                   </button>
                 );
               })}
             </div>
-            <div className={styles.actions}>
-              <Button type="button" size="sm" isLoading={analyze.isPending} disabled={!activeId} onClick={() => analyze.mutate()}>Reanalyze</Button>
-              <Button type="button" variant="secondary" size="sm" isLoading={reverse.isPending} disabled={!activeId} onClick={() => reverse.mutate()}>Reverse search</Button>
-              <Button type="button" variant="secondary" size="sm" isLoading={exportReport.isPending} onClick={() => exportReport.mutate()}>Export PDF</Button>
+          )}
+        </div>
+
+        {/* Center: Compact Fusion Gauge + Verdict */}
+        {latest && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <svg width="44" height="44" viewBox="0 0 44 44" style={{ flexShrink: 0 }}>
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#e2e8f0" strokeWidth="4" />
+              <circle
+                cx="22"
+                cy="22"
+                r="18"
+                fill="none"
+                stroke={fusionRingColor}
+                strokeWidth="4"
+                strokeDasharray={`${(fusionPct / 100) * 113.1} 113.1`}
+                strokeLinecap="round"
+                transform="rotate(-90 22 22)"
+              />
+              <text
+                x="22"
+                y="26"
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight="700"
+                fill="#0f172a"
+              >
+                {fusionScore === null ? '—' : `${fusionPct}%`}
+              </text>
+            </svg>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: '#64748b' }}>Fusion Score</span>
+                <StatusBadge
+                  label={latest.authenticityLabel || latest.status}
+                  tone={latest.authenticityLabel ? verdictTone : 'neutral'}
+                />
+              </div>
+              <div style={{ fontSize: 12, color: '#475569', marginTop: 2 }}>
+                {fusionLine(latest.fusionScore)}
+              </div>
             </div>
-            {reverse.data && (
-              <p className={styles.muted}>
-                {reverse.data.message || (reverse.data.matchesCount ? `${reverse.data.matchesCount} matches` : 'No matching images were found.')}
-              </p>
-            )}
+          </div>
+        )}
+
+        {/* Right: Actions */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Button
+            type="button"
+            size="sm"
+            icon={<RefreshCw size={14} />}
+            isLoading={analyze.isPending}
+            disabled={!activeId}
+            onClick={() => analyze.mutate()}
+          >
+            Reanalyze
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            icon={<FileDown size={14} />}
+            isLoading={exportReport.isPending}
+            onClick={() => exportReport.mutate()}
+          >
+            Export PDF
+          </Button>
+        </div>
+      </div>
+
+      {/* Main 2-Column Forensic Workbench */}
+      {!latest ? (
+        <div className={styles.emptyArea}>
+          <h3>Analysis not stored yet</h3>
+          <p>Image uploads start analysis automatically, or click Reanalyze above.</p>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 28, marginTop: 8 }}>
+          {/* Centered Technique Pills above the image */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+            }}
+          >
+            {availableModules.map((key) => {
+              const isActive = key === selectedModKey;
+              const label = MODULE_TITLES[key] || key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveModule(key)}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: 999,
+                    border: isActive ? '1px solid var(--sage-dark)' : '1px solid #cbd5e1',
+                    background: isActive ? 'var(--sage-dark)' : '#ffffff',
+                    color: isActive ? '#ffffff' : '#0f172a',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    boxShadow: isActive ? '0 4px 12px -2px var(--sage-soft)' : 'none',
+                    transition: 'all 150ms ease',
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
-          {latest ? <ResultView result={latest} /> : (
-            <div className={styles.emptyArea}>
-              <h3>Analysis not stored yet</h3>
-              <p>Image uploads start analysis automatically. You can also run it from here.</p>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1.8fr) minmax(280px, 1fr)',
+              gap: 18,
+              alignItems: 'start',
+            }}
+          >
+            {/* Left: Interactive DIP Image Canvas */}
+            <div
+              style={{
+                background: '#0f172a',
+                borderRadius: 16,
+                border: '1px solid #1e293b',
+                overflow: 'hidden',
+                color: '#f8fafc',
+              }}
+            >
+              {/* Canvas Toolbar */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                  padding: '10px 14px',
+                  borderBottom: '1px solid #1e293b',
+                  background: '#0b1220',
+                }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0' }}>
+                  {MODULE_TITLES[selectedModKey] || selectedModKey}
+                </span>
             </div>
-          )}
-        </>
+
+            {/* Canvas Viewport */}
+            <div style={{ padding: 16 }}>
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: 380,
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                  background: '#020617',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {selectedMod?.heatmapBase64 ? (
+                  <img
+                    src={`data:image/png;base64,${selectedMod.heatmapBase64}`}
+                    alt={`${MODULE_TITLES[selectedModKey] || selectedModKey} heatmap`}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+                  />
+                ) : originalUrl ? (
+                  <img
+                    src={originalUrl}
+                    alt="Original evidence"
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+                  />
+                ) : null}
+              </div>
+              {!selectedMod?.heatmapBase64 && (
+                <p style={{ margin: '10px 0 0', fontSize: 12, color: '#94a3b8' }}>
+                  No visual heatmap for this technique — inspect findings on the right.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Right: Signal & Score Inspector */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 28, marginTop: 8 }}>
+            {/* Signal Breakdown */}
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #e2e8f0',
+                borderRadius: 14,
+                padding: 14,
+              }}
+            >
+              <h3 className={styles.cardTitle} style={{ margin: '0 0 10px', fontSize: 14 }}>
+                Signal Breakdown
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {availableModules.map((key) => {
+                  const mod = latest.modules[key]!;
+                  const isSelected = key === selectedModKey;
+                  const pct = mod.subScore === null ? 0 : Math.min(100, Math.round(mod.subScore * 100));
+                  const barColor = scoreColor(mod.subScore);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setActiveModule(key)}
+                      style={{
+                        textAlign: 'left',
+                        padding: '8px 10px',
+                        borderRadius: 10,
+                        border: isSelected ? '1px solid var(--sage-dark)' : '1px solid #e2e8f0',
+                        background: isSelected ? 'var(--sage-light)' : '#f8fafc',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: '#0f172a' }}>
+                        <span>{MODULE_TITLES[key] || key}</span>
+                        <span style={{ fontFamily: 'monospace' }}>
+                          {mod.subScore === null ? 'n/a' : mod.subScore.toFixed(2)}
+                        </span>
+                      </div>
+                      <div style={{ height: 5, borderRadius: 999, background: '#e2e8f0', marginTop: 6, overflow: 'hidden' }}>
+                        <div style={{ width: `${pct}%`, height: '100%', background: barColor, borderRadius: 999 }} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Active Technique Findings */}
+            {selectedMod && (
+              <div
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 14,
+                  padding: 14,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                  <h3 className={styles.cardTitle} style={{ margin: 0, fontSize: 14 }}>
+                    {MODULE_TITLES[selectedModKey] || selectedModKey}
+                  </h3>
+                  <StatusBadge
+                    label={selectedMod.details?.inconclusive ? 'inconclusive' : selectedMod.status.replace('_', ' ')}
+                    tone={selectedMod.status === 'success' ? 'success' : selectedMod.status === 'failed' ? 'danger' : 'neutral'}
+                  />
+                </div>
+                <p style={{ margin: 0, fontSize: 13, color: '#334155', lineHeight: 1.5 }}>
+                  {selectedMod.explanation || 'No additional explanation provided.'}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+        </div>
       )}
 
-      <div className={styles.infoCard}>
-        <h3 className={styles.cardTitle}>Saved reports</h3>
-        {(reportsQuery.data ?? []).length === 0 ? <p className={styles.muted}>No reports exported yet.</p> : (
-          <div className={styles.fileList}>
-            {(reportsQuery.data ?? []).map((report) => (
-              <div key={report.reportId} className={styles.reportRow}>
-                <div>
-                  <div className={styles.fileName}>{report.title}</div>
-                  <div className={styles.muted}>{report.createdAt ? new Date(report.createdAt).toLocaleString() : 'Date unavailable'}</div>
-                </div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => downloadReport(report.reportId)}>Download</Button>
+      {/* Bottom Collapsible Saved Reports Drawer */}
+      <div
+        style={{
+          background: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: 14,
+          overflow: 'hidden',
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setReportsOpen((v) => !v)}
+          style={{
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '12px 16px',
+            background: '#f8fafc',
+            border: 'none',
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#0f172a',
+          }}
+        >
+          <span>Saved Reports ({(reportsQuery.data ?? []).length})</span>
+          {reportsOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </button>
+
+        {reportsOpen && (
+          <div style={{ padding: '12px 16px', borderTop: '1px solid #e2e8f0' }}>
+            {(reportsQuery.data ?? []).length === 0 ? (
+              <p className={styles.muted} style={{ margin: 0 }}>
+                No reports exported yet.
+              </p>
+            ) : (
+              <div className={styles.fileList}>
+                {(reportsQuery.data ?? []).map((report) => (
+                  <div key={report.reportId} className={styles.reportRow}>
+                    <div>
+                      <div className={styles.fileName}>{report.title}</div>
+                      <div className={styles.muted}>
+                        {report.createdAt ? new Date(report.createdAt).toLocaleString() : 'Date unavailable'}
+                      </div>
+                    </div>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => downloadReport(report.reportId)}>
+                      Download
+                    </Button>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
         )}
       </div>
     </div>
   );
 };
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className={styles.summaryStat}>
-      <span className={styles.summaryValue}>{value}</span>
-      <span className={styles.muted}>{label}</span>
-    </div>
-  );
-}
-
-function ResultView({ result }: { result: ForensicResult }) {
-  const tone = result.authenticityLabel === 'Authentic' ? 'success' : result.authenticityLabel === 'Highly Manipulated' ? 'danger' : 'warning';
-  return (
-    <>
-      <div className={styles.infoCard}>
-        <div className={styles.detailRow}>
-          <div>
-            <div className={styles.muted}>Fusion score</div>
-            <div className={styles.score}>{result.fusionScore === null ? '—' : result.fusionScore.toFixed(2)}</div>
-            <p className={styles.muted}>{fusionLine(result.fusionScore)}</p>
-            {result.authenticityLabel && <p className={styles.muted}>{LABEL_MEANING[result.authenticityLabel]}</p>}
-          </div>
-          <StatusBadge label={result.authenticityLabel || result.status} tone={result.authenticityLabel ? tone : 'neutral'} />
-        </div>
-        {result.errorMessage && <p>{result.errorMessage}</p>}
-      </div>
-      <div className={styles.moduleGrid}>
-        {MODULE_KEYS.map((key) => {
-          const mod = result.modules[key];
-          return mod ? <ModuleCard key={key} moduleKey={key} result={mod} /> : null;
-        })}
-      </div>
-    </>
-  );
-}

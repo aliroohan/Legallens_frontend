@@ -20,7 +20,7 @@
   contain: paint;
   border-radius: 0;
   background:
-    linear-gradient(180deg, #030a1f 0%, #0a1f4d 42%, #2459c9 78%, #7db8ff 94%, #d8f4ff 100%);
+    var(--hero-gradient);
   color: #ffffff;
 }
 
@@ -185,7 +185,7 @@
 
 .branchLine {
   fill: none;
-  stroke: #2459c9;
+  stroke: var(--sage-dark);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
   stroke-linecap: round;
@@ -203,7 +203,7 @@
 }
 
 .branchDot {
-  fill: #2459c9;
+  fill: var(--sage-dark);
   opacity: 0;
   transition: opacity 250ms ease 750ms;
 }
@@ -234,7 +234,7 @@
 }
 
 .metricCard:hover {
-  border-color: #2459c9;
+  border-color: var(--sage-dark);
 }
 
 .bentoIce,
@@ -273,7 +273,7 @@
   width: 32px;
   height: 32px;
   border-radius: 9999px;
-  background: #0a1f4d;
+  background: var(--sage-dark);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -283,7 +283,7 @@
 }
 
 .bentoAction:hover {
-  background: #2459c9;
+  background: var(--blue-mid);
 }
 
 .ringWrap {
@@ -326,7 +326,7 @@
   width: 8px;
   height: 8px;
   border-radius: 3px;
-  background: #0a1f4d;
+  background: var(--sage-dark);
   display: inline-block;
 }
 
@@ -377,7 +377,7 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 9999px;
-  background: #0a1f4d;
+  background: var(--sage-dark);
   color: #ffffff;
   font-size: 11.5px;
   font-weight: 600;
@@ -388,7 +388,7 @@
   height: 28px;
   border-radius: 8px;
   background: rgba(90, 209, 255, 0.16);
-  color: #5ad1ff;
+  color: var(--blue-sky);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -397,7 +397,7 @@
 .bentoChip {
   padding: 3px 9px;
   border-radius: 9999px;
-  background: #5ad1ff;
+  background: var(--blue-sky);
   color: #030a1f;
   font-size: 11px;
   font-weight: 700;
@@ -423,8 +423,8 @@
 
 .miniBarActive {
   background: repeating-linear-gradient(-45deg,
-      #5ad1ff,
-      #5ad1ff 4px,
+      var(--blue-sky),
+      var(--blue-sky) 4px,
       #7db8ff 4px,
       #7db8ff 8px);
 }
@@ -450,22 +450,22 @@
 }
 
 .metricCard[data-tone='blue'] {
-  --tone: #60a5fa;
+  --tone: var(--blue-sky);
   --tone-soft: rgba(96, 165, 250, 0.18);
 }
 
 .metricCard[data-tone='mid'] {
-  --tone: #3b82f6;
+  --tone: var(--blue-mid);
   --tone-soft: rgba(59, 130, 246, 0.16);
 }
 
 .metricCard[data-tone='sapphire'] {
-  --tone: #2563eb;
+  --tone: var(--blue-sapphire);
   --tone-soft: rgba(37, 99, 235, 0.14);
 }
 
 .metricCard[data-tone='cobalt'] {
-  --tone: #1d4ed8;
+  --tone: var(--blue-cobalt);
   --tone-soft: rgba(29, 78, 216, 0.14);
 }
 
