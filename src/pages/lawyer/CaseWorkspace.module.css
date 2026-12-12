@@ -9,14 +9,17 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  width: fit-content;
   color: var(--text-secondary);
   font-size: var(--text-sm);
   text-decoration: none;
   font-weight: var(--fw-medium);
+  transition: color var(--transition-fast), transform var(--transition-fast);
 }
 
 .backLink:hover {
   color: var(--text-primary);
+  transform: translateX(-2px);
 }
 
 .headerCard {
@@ -106,12 +109,14 @@
   border: none;
   background: transparent;
   border-bottom: 2px solid transparent;
+  border-radius: 10px 10px 0 0;
   cursor: pointer;
-  transition: all var(--duration-fast);
+  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast);
 }
 
 .tab:hover {
   color: var(--text-primary);
+  background: rgba(59, 130, 246, 0.06);
 }
 
 .tabActive {
@@ -214,10 +219,13 @@
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .dropzone:hover {
-  background: var(--sage-soft);
+  background: #eef5ff;
+  border-color: var(--blue-mid);
+  transform: translateY(-2px);
 }
 
 .dropzone p {

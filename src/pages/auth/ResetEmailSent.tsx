@@ -17,19 +17,19 @@ export const ResetEmailSent = () => {
             Check Your Inbox
           </h2>
           <p className={styles.subtitle}>
-            We've sent a password reset link to your registered email address. The link will expire in 1 hour.
+            The reset link expires in one hour.
           </p>
         </div>
 
         <div className={styles.infoBox} style={{ width: '100%', textAlign: 'left' }}>
           <span>
-            Didn't receive the email? Check your spam folder or try requesting another link.
+            Check spam if it doesn’t arrive.
           </span>
         </div>
 
         <Link to="/auth/signin" style={{ width: '100%', textDecoration: 'none' }}>
           <Button variant="primary" size="lg" fullWidth>
-            Return to Sign In
+            Sign in
           </Button>
         </Link>
       </div>

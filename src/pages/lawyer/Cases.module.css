@@ -18,10 +18,11 @@
 }
 
 .title {
-  font-size: var(--text-3xl);
+  font-family: var(--font-brand);
+  font-size: 34px;
   font-weight: var(--fw-bold);
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
 }
 
 .subtitle {
@@ -48,9 +49,17 @@
   height: 40px;
 }
 
+.searchBox {
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.searchBox:hover {
+  border-color: var(--border-strong);
+}
+
 .searchBox:focus-within {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(47, 79, 47, 0.08);
+  box-shadow: 0 0 0 4px var(--focus-ring);
 }
 
 .searchInput {
@@ -72,11 +81,11 @@
 
 .select {
   height: 40px;
-  min-width: 180px;
-  padding: 0 var(--space-4);
-  background: var(--surface-white);
+  min-width: 160px;
+  padding: 0 36px 0 var(--space-4);
+  background-color: var(--surface-white);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 12px;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   color: var(--text-primary);
@@ -86,6 +95,7 @@
 
 .select:focus {
   border-color: var(--border-focus);
+  box-shadow: 0 0 0 4px var(--focus-ring);
 }
 
 .tableCard {
@@ -125,8 +135,12 @@
   border-bottom: none;
 }
 
+.table tbody tr {
+  transition: background var(--transition-fast);
+}
+
 .table tr:hover td {
-  background: var(--sage-light);
+  background: #f7fbff;
 }
 
 .caseNumber {

@@ -17,13 +17,13 @@ export const PasswordUpdated = () => {
             Password Updated
           </h2>
           <p className={styles.subtitle}>
-            Your password has been changed successfully. You can now log into your LegalLens account.
+            You can sign in with the new password.
           </p>
         </div>
 
         <Link to="/auth/signin" style={{ width: '100%', textDecoration: 'none' }}>
           <Button variant="primary" size="lg" fullWidth>
-            Sign In with New Password
+            Sign in
           </Button>
         </Link>
       </div>

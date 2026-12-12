@@ -1,8 +1,9 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, FolderPlus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { FolderPlus } from 'lucide-react';
+import { BackButton } from '../../components/ui/BackButton';
 import { InputField } from '../../components/ui/InputField';
 import { Button } from '../../components/ui/Button';
 import { useCreateCase } from '../../hooks/cases/useCreateCase';
@@ -51,15 +52,10 @@ export const CreateCase = () => {
 
   return (
     <div className={styles.container}>
-      <Link to="/cases" className={styles.backLink}>
-        <ArrowLeft size={16} /> Back to Cases
-      </Link>
+      <BackButton to="/cases" label="Cases" />
 
       <div className={styles.header}>
-        <h1 className={styles.title}>Create New Case</h1>
-        <p className={styles.subtitle}>
-          Open a new forensic case file and initialize secure chain of custody
-        </p>
+        <h1 className={styles.title}>New case</h1>
       </div>
 
       <div className={styles.formCard}>
@@ -67,8 +63,7 @@ export const CreateCase = () => {
           <InputField
             id="case-title"
             label="Case Title"
-            placeholder="e.g. State v. Henderson / Insurance Loss Audit"
-            hint="A clear, distinctive title for identifying this matter"
+            placeholder="Case title"
             error={errors.title?.message}
             {...register('title')}
           />
@@ -77,15 +72,15 @@ export const CreateCase = () => {
             <InputField
               id="client-name"
               label="Client Name"
-              placeholder="e.g. Acme Corporation or Jane Doe"
+              placeholder="Client"
               error={errors.clientName?.message}
               {...register('clientName')}
             />
 
             <InputField
               id="opposing-party"
-              label="Opposing Party (Optional)"
-              placeholder="e.g. John Doe / Global Logistics"
+              label="Opposing party"
+              placeholder="Optional"
               error={errors.opposingParty?.message}
               {...register('opposingParty')}
             />
@@ -93,7 +88,7 @@ export const CreateCase = () => {
 
           <div className={styles.fieldGroup}>
             <label htmlFor="matter-type" className={styles.label}>
-              Matter Type <span className={styles.required}>*</span>
+              Matter type <span className={styles.required}>*</span>
             </label>
             <select
               id="matter-type"
@@ -115,12 +110,12 @@ export const CreateCase = () => {
 
           <div className={styles.fieldGroup}>
             <label htmlFor="case-description" className={styles.label}>
-              Case Description & Context (Optional)
+              Notes
             </label>
             <textarea
               id="case-description"
               className={styles.textarea}
-              placeholder="Provide background information, key allegations, or instructions for forensic examination..."
+              placeholder="Optional"
               {...register('description')}
             />
           </div>
@@ -141,7 +136,7 @@ export const CreateCase = () => {
               icon={<FolderPlus size={16} />}
               isLoading={createCaseMutation.isPending}
             >
-              Initialize Case File
+              Create case
             </Button>
           </div>
         </form>

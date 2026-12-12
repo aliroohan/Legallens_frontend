@@ -58,13 +58,13 @@ export const ForgotPassword = () => {
             marginBottom: 'var(--space-2)',
           }}
         >
-          <ArrowLeft size={16} /> Back to Sign In
+          <ArrowLeft size={16} /> Sign in
         </Link>
 
         <div className={styles.header}>
-          <h2 className={styles.title}>Forgot Password</h2>
+          <h2 className={styles.title}>Reset password</h2>
           <p className={styles.subtitle}>
-            Enter your registered email address and we'll send you a secure link to reset your password.
+            We’ll email you a reset link.
           </p>
         </div>
 
