@@ -202,6 +202,7 @@ function StorageDashboard({ overview }: { overview: StorageOverview }) {
 
 export const SuperAdmin = () => {
   const [tab, setTab] = useState<Tab>('organizations');
+  const [createOrgOpen, setCreateOrgOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const orgs = useQuery({ queryKey: ['admin', 'orgs'], queryFn: adminApi.listOrganizations });
@@ -277,31 +278,109 @@ export const SuperAdmin = () => {
 
       {tab === 'organizations' && (
         <>
-          <form
-            className={styles.form}
-            onSubmit={(event) => {
-              event.preventDefault();
-              const form = new FormData(event.currentTarget);
-              createOrg.mutate({
-                name: String(form.get('name') || ''),
-                adminName: String(form.get('adminName') || ''),
-                adminEmail: String(form.get('adminEmail') || ''),
-                adminPassword: String(form.get('adminPassword') || ''),
-                maxUsers: Number(form.get('maxUsers') || 5),
-                monthlyForensicLimit: Number(form.get('monthlyForensicLimit') || 50),
-              });
-              event.currentTarget.reset();
-            }}
-          >
-            <h2>Register organization</h2>
-            <input name="name" placeholder="Firm name" required />
-            <input name="adminName" placeholder="Admin name" required />
-            <input name="adminEmail" type="email" placeholder="Admin email" required />
-            <input name="adminPassword" type="password" placeholder="Temporary password" minLength={6} required />
-            <input name="maxUsers" type="number" min={1} defaultValue={5} />
-            <input name="monthlyForensicLimit" type="number" min={0} defaultValue={50} />
-            <Button type="submit" isLoading={createOrg.isPending}>Create organization</Button>
-          </form>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button type="button" size="sm" onClick={() => setCreateOrgOpen(true)}>
+              + Create organization
+            </Button>
+          </div>
+
+          {createOrgOpen && (
+            <div
+              onClick={() => setCreateOrgOpen(false)}
+              style={{
+                position: 'fixed',
+                inset: 0,
+                background: 'rgba(15, 23, 42, 0.45)',
+                backdropFilter: 'blur(4px)',
+                zIndex: 60,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 20,
+              }}
+            >
+              <form
+                className={styles.form}
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  width: '100%',
+                  maxWidth: 560,
+                  background: '#ffffff',
+                  borderRadius: 16,
+                  padding: 24,
+                  boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.24)',
+                }}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const form = new FormData(event.currentTarget);
+                  createOrg.mutate(
+                    {
+                      name: String(form.get('name') || ''),
+                      adminName: String(form.get('adminName') || ''),
+                      adminEmail: String(form.get('adminEmail') || ''),
+                      adminPassword: String(form.get('adminPassword') || ''),
+                      maxUsers: Number(form.get('maxUsers') || 5),
+                      monthlyForensicLimit: Number(form.get('monthlyForensicLimit') || 50),
+                    },
+                    {
+                      onSuccess: () => {
+                        setCreateOrgOpen(false);
+                      },
+                    }
+                  );
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <h2 style={{ margin: 0, fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-primary)' }}>
+                    Register Organization
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setCreateOrgOpen(false)}
+                    style={{ border: 'none', background: 'transparent', fontSize: 18, color: '#64748b', cursor: 'pointer' }}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className={styles.floatingGrid}>
+                  <div className={styles.floatingField}>
+                    <input id="org-name" name="name" placeholder=" " required />
+                    <label htmlFor="org-name">Firm Name *</label>
+                  </div>
+                  <div className={styles.floatingField}>
+                    <input id="org-admin-name" name="adminName" placeholder=" " required />
+                    <label htmlFor="org-admin-name">Admin Name *</label>
+                  </div>
+                  <div className={styles.floatingField}>
+                    <input id="org-admin-email" name="adminEmail" type="email" placeholder=" " required />
+                    <label htmlFor="org-admin-email">Admin Email *</label>
+                  </div>
+                  <div className={styles.floatingField}>
+                    <input id="org-admin-pass" name="adminPassword" type="password" placeholder=" " minLength={6} required />
+                    <label htmlFor="org-admin-pass">Temporary Password *</label>
+                  </div>
+                  <div className={styles.floatingField}>
+                    <input id="org-max-users" name="maxUsers" type="number" min={1} defaultValue={5} placeholder=" " />
+                    <label htmlFor="org-max-users">Max Users</label>
+                  </div>
+                  <div className={styles.floatingField}>
+                    <input id="org-forensic-limit" name="monthlyForensicLimit" type="number" min={0} defaultValue={50} placeholder=" " />
+                    <label htmlFor="org-forensic-limit">Monthly Forensic Limit</label>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 14 }}>
+                  <Button type="button" variant="secondary" size="sm" onClick={() => setCreateOrgOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" size="sm" isLoading={createOrg.isPending}>
+                    Create organization
+                  </Button>
+                </div>
+              </form>
+            </div>
+          )}
           {orgs.isLoading ? <Spinner /> : (
             <table className={styles.table}>
               <thead>
