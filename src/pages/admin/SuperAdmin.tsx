@@ -259,7 +259,6 @@ export const SuperAdmin = () => {
   return (
     <div className={styles.stack}>
       <div className={styles.pageIntro}>
-        <h1>Platform</h1>
       </div>
       <div className={styles.tabs} role="tablist" aria-label="Platform sections">
         {TABS.map((item) => (

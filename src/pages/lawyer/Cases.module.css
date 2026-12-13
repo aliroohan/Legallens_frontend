@@ -42,7 +42,7 @@
   align-items: center;
   gap: var(--space-2);
   background: var(--surface-white);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--color-earth);
   border-radius: var(--radius-lg);
   padding: 0 var(--space-4);
   width: 320px;
@@ -58,8 +58,8 @@
 }
 
 .searchBox:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 4px var(--focus-ring);
+  border-color: var(--color-earth-hover);
+  box-shadow: 0 0 0 3px var(--color-earth-soft);
 }
 
 .searchInput {
@@ -84,7 +84,7 @@
   min-width: 160px;
   padding: 0 36px 0 var(--space-4);
   background-color: var(--surface-white);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--color-earth);
   border-radius: 12px;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -94,13 +94,13 @@
 }
 
 .select:focus {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 4px var(--focus-ring);
+  border-color: var(--color-earth-hover);
+  box-shadow: 0 0 0 3px var(--color-earth-soft);
 }
 
 .tableCard {
   background: var(--surface-white);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--color-earth);
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
