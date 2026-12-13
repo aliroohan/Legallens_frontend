@@ -424,16 +424,18 @@
 }
 
 .miniBar {
-  border-radius: 6px 6px 2px 2px;
-  background: rgba(10, 31, 77, 0.12);
+  border-radius: 8px 8px 3px 3px;
+  background: rgba(139, 121, 104, 0.16);
+  border: 1px solid rgba(139, 121, 104, 0.22);
 }
 
 .miniBarActive {
   background: repeating-linear-gradient(-45deg,
-      var(--blue-sky),
-      var(--blue-sky) 4px,
-      #7db8ff 4px,
-      #7db8ff 8px);
+      var(--color-secondary),
+      var(--color-secondary) 4px,
+      var(--color-accent-mint) 4px,
+      var(--color-accent-mint) 8px);
+  border-color: var(--color-primary);
 }
 
 .metricCard::before {
