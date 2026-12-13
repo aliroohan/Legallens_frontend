@@ -158,22 +158,99 @@ function StorageDashboard({ overview }: { overview: StorageOverview }) {
         </div>
       </div>
 
-      <div className={styles.usageCard}>
-        <div className={styles.usageCardHeader}>
-          <h2 className={styles.usageCardTitle}>Platform storage</h2>
-          <span className={styles.usageCardMeta}>
-            {formatBytes(overview.totalUsedStorageBytes)} of {formatBytes(overview.totalAllocatedStorageBytes)} used
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.8fr) repeat(2, minmax(0, 1fr))',
+          gap: 24,
+          marginBottom: 12,
+        }}
+      >
+        <div
+          className={styles.usageCard}
+          style={{
+            border: '1.5px solid var(--color-earth)',
+            borderRadius: 16,
+            padding: '18px 20px',
+            boxShadow: '0 6px 20px -6px rgba(15, 23, 42, 0.06)',
+          }}
+        >
+          <div className={styles.usageCardHeader} style={{ marginBottom: 12 }}>
+            <h2 className={styles.usageCardTitle} style={{ fontSize: 15, color: 'var(--color-primary)' }}>
+              Platform storage
+            </h2>
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 999,
+                background: 'var(--sage-light)',
+                color: 'var(--color-primary)',
+                fontSize: 12,
+                fontWeight: 700,
+              }}
+            >
+              {Math.round(usedPercent)}% used
+            </span>
+          </div>
+          <div className={styles.usageTrack} role="progressbar" aria-valuenow={Math.round(usedPercent)} aria-valuemin={0} aria-valuemax={100}>
+            <div
+              className={`${styles.usageFill} ${usedPercent >= 90 ? styles.usageFillDanger : usedPercent >= 70 ? styles.usageFillWarn : ''}`}
+              style={{ width: `${usedPercent}%` }}
+            />
+          </div>
+          <div style={{ marginTop: 10, fontSize: 12.5, color: '#64748b' }}>
+            {formatBytes(overview.totalUsedStorageBytes)} of {formatBytes(overview.totalAllocatedStorageBytes)} allocated
+          </div>
+        </div>
+
+        <div
+          style={{
+            background: '#ffffff',
+            border: '1px solid var(--border)',
+            borderRadius: 16,
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            boxShadow: '0 6px 20px -6px rgba(15, 23, 42, 0.05)',
+          }}
+        >
+          <span style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
+            Organizations
+          </span>
+          <strong style={{ fontSize: 28, color: '#0f172a', lineHeight: 1.1 }}>
+            {overview.organizations.length}
+          </strong>
+          <span style={{ fontSize: 12, color: 'var(--color-primary)', fontWeight: 600 }}>
+            Firm-level quotas
           </span>
         </div>
-        <div className={styles.usageTrack} role="progressbar" aria-valuenow={Math.round(usedPercent)} aria-valuemin={0} aria-valuemax={100}>
-          <div
-            className={`${styles.usageFill} ${usedPercent >= 90 ? styles.usageFillDanger : usedPercent >= 70 ? styles.usageFillWarn : ''}`}
-            style={{ width: `${usedPercent}%` }}
-          />
+
+        <div
+          style={{
+            background: '#ffffff',
+            border: '1px solid var(--border)',
+            borderRadius: 16,
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            boxShadow: '0 6px 20px -6px rgba(15, 23, 42, 0.05)',
+          }}
+        >
+          <span style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
+            Independent Lawyers
+          </span>
+          <strong style={{ fontSize: 28, color: '#0f172a', lineHeight: 1.1 }}>
+            {overview.independentUsers.length}
+          </strong>
+          <span style={{ fontSize: 12, color: 'var(--color-earth)', fontWeight: 600 }}>
+            Personal allocations
+          </span>
         </div>
       </div>
 
-      <section className={styles.section}>
+      <section className={styles.section} style={{ marginTop: 24 }}>
         <div>
           <h2 className={styles.sectionTitle}>Organizations</h2>
           <p className={styles.sectionHint}>Firm-level quotas only. Case files stay private to each organization.</p>
@@ -185,7 +262,7 @@ function StorageDashboard({ overview }: { overview: StorageOverview }) {
         />
       </section>
 
-      <section className={styles.section}>
+      <section className={styles.section} style={{ marginTop: 24 }}>
         <div>
           <h2 className={styles.sectionTitle}>Independent lawyers</h2>
           <p className={styles.sectionHint}>Personal storage allocations for lawyers who are not in a firm.</p>
@@ -440,8 +517,10 @@ export const SuperAdmin = () => {
                   <td>{user.name}<div>{user.email}</div></td>
                   <td>{user.barId}</td>
                   <td>
-                    <Button type="button" size="sm" onClick={() => verify.mutate({ userId: user.id, status: 'verified' })}>Verify</Button>
-                    <Button type="button" size="sm" variant="danger" onClick={() => verify.mutate({ userId: user.id, status: 'rejected' })}>Reject</Button>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                      <Button type="button" size="sm" onClick={() => verify.mutate({ userId: user.id, status: 'verified' })}>Verify</Button>
+                      <Button type="button" size="sm" variant="danger" onClick={() => verify.mutate({ userId: user.id, status: 'rejected' })}>Reject</Button>
+                    </div>
                   </td>
                 </tr>
               ))}
