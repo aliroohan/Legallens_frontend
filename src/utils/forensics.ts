@@ -15,6 +15,7 @@ export const MODULE_TITLES: Record<string, string> = {
   ela: 'Error-level analysis',
   copyMove: 'Copy-move',
   noise: 'Noise',
+  lighting: 'Image splicing',
   splicing: 'Splicing',
   deepfake: 'Compression artifacts',
   lightingShadow: 'Lighting & shadow',
