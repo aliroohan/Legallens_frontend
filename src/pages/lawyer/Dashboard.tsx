@@ -139,7 +139,7 @@ export const Dashboard = () => {
     hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const firstName = user?.name?.split(' ')[0] || 'Counsel';
 
-  const { data: casesData, isLoading } = useCases({ limit: 5, sort: '-updatedAt' });
+  const { data: casesData, isLoading } = useCases({ limit: 100, sort: '-updatedAt' });
   const { data: openCasesData } = useCases({ status: 'Open' });
 
   const cases: Case[] = casesData?.data?.items || casesData?.data?.data || [];
@@ -265,7 +265,7 @@ export const Dashboard = () => {
           </div>
           <div className={styles.bentoBody}>
             <span className={styles.bentoValue}>{totalEvidence}</span>
-            <span className={styles.bentoMeta}>Evidence across recent cases</span>
+            <span className={styles.bentoMeta}>Evidence across all cases</span>
           </div>
         </article>
 

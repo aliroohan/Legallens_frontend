@@ -280,6 +280,8 @@ function StorageDashboard({ overview }: { overview: StorageOverview }) {
 export const SuperAdmin = () => {
   const [tab, setTab] = useState<Tab>('organizations');
   const [createOrgOpen, setCreateOrgOpen] = useState(false);
+  const [auditPage, setAuditPage] = useState(1);
+  const AUDIT_PAGE_SIZE = 10;
   const [quotaEdit, setQuotaEdit] = useState<
     | { kind: 'org'; id: string; name: string; maxUsers: number; monthlyForensicLimit: number; storageGb: number }
     | { kind: 'user'; id: string; name: string; monthlyForensicLimit: number; storageGb: number }
@@ -577,20 +579,55 @@ export const SuperAdmin = () => {
       )}
 
       {tab === 'audit' && (
-        logs.isLoading ? <Spinner /> : (
-          <table className={styles.table}>
-            <thead><tr><th>When</th><th>Action</th><th>Actor</th></tr></thead>
-            <tbody>
-              {(logs.data ?? []).map((log) => (
-                <tr key={log.logId}>
-                  <td>{new Date(log.timestamp).toLocaleString()}</td>
-                  <td>{log.action}</td>
-                  <td>{log.userEmail}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )
+        logs.isLoading ? <Spinner /> : (() => {
+          const allLogs = logs.data ?? [];
+          const totalPages = Math.max(1, Math.ceil(allLogs.length / AUDIT_PAGE_SIZE));
+          const safePage = Math.min(auditPage, totalPages);
+          const pageLogs = allLogs.slice((safePage - 1) * AUDIT_PAGE_SIZE, safePage * AUDIT_PAGE_SIZE);
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <table className={styles.table}>
+                <thead><tr><th>When</th><th>Action</th><th>Actor</th></tr></thead>
+                <tbody>
+                  {pageLogs.map((log) => (
+                    <tr key={log.logId}>
+                      <td>{new Date(log.timestamp).toLocaleString()}</td>
+                      <td>{log.action}</td>
+                      <td>{log.userEmail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {allLogs.length > AUDIT_PAGE_SIZE && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 4px' }}>
+                  <span style={{ fontSize: 13, color: '#64748b' }}>
+                    Page {safePage} of {totalPages} ({allLogs.length} entries)
+                  </span>
+                  <div style={{ display: 'inline-flex', gap: 8 }}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={safePage <= 1}
+                      onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={safePage >= totalPages}
+                      onClick={() => setAuditPage((p) => Math.min(totalPages, p + 1))}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()
       )}
       {quotaEdit && (
         <div
