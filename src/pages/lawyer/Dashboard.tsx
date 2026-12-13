@@ -225,26 +225,30 @@ export const Dashboard = () => {
             <span className={styles.bentoTitle}>Open cases</span>
           </div>
           <div className={styles.ringWrap}>
-            <svg viewBox="0 0 88 88" className={styles.ringSvg} aria-hidden="true">
+            <svg viewBox="0 0 110 110" className={styles.ringSvg} aria-hidden="true">
+              {/* Outer glass bezel */}
+              <circle cx="55" cy="55" r="50" fill="none" stroke="rgba(46, 125, 99, 0.2)" strokeWidth="2.5" />
+              <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(82, 183, 136, 0.28)" strokeWidth="1" />
+              {/* 4 cardinal ticks */}
+              <line x1="55" y1="3" x2="55" y2="12" stroke="var(--color-secondary)" strokeWidth="2" strokeLinecap="round" />
+              <line x1="55" y1="98" x2="55" y2="107" stroke="var(--color-secondary)" strokeWidth="2" strokeLinecap="round" />
+              <line x1="3" y1="55" x2="12" y2="55" stroke="var(--color-secondary)" strokeWidth="2" strokeLinecap="round" />
+              <line x1="98" y1="55" x2="107" y2="55" stroke="var(--color-secondary)" strokeWidth="2" strokeLinecap="round" />
+              {/* Fine dotted inner rings */}
+              <circle cx="55" cy="55" r="39" fill="none" stroke="rgba(27, 77, 62, 0.22)" strokeWidth="1" strokeDasharray="1.5 4.5" />
+              <circle cx="55" cy="55" r="28" fill="none" stroke="rgba(46, 125, 99, 0.2)" strokeWidth="1" strokeDasharray="1 4" />
+              {/* Active progress arc */}
               <circle
-                cx="44"
-                cy="44"
-                r="35"
-                fill="none"
-                stroke="var(--sage-soft)"
-                strokeWidth="8"
-              />
-              <circle
-                cx="44"
-                cy="44"
-                r="35"
+                cx="55"
+                cy="55"
+                r="34"
                 fill="none"
                 stroke="var(--sage-dark)"
-                strokeWidth="8"
+                strokeWidth="4.5"
                 strokeLinecap="round"
-                strokeDasharray="220"
-                strokeDashoffset={Math.max(24, 220 - Math.min(totalOpen, 20) * 9)}
-                transform="rotate(-90 44 44)"
+                strokeDasharray="214"
+                strokeDashoffset={Math.max(24, 214 - Math.min(totalOpen, 20) * 9)}
+                transform="rotate(-90 55 55)"
               />
             </svg>
             <span className={styles.ringValue}>{totalOpen}</span>
