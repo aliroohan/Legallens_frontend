@@ -250,8 +250,8 @@
 .floatingField input:focus,
 .floatingField select:focus,
 .floatingField textarea:focus {
-  border-color: var(--sage-dark);
-  box-shadow: 0 0 0 3px var(--sage-soft);
+  border-color: var(--color-earth);
+  box-shadow: 0 0 0 3px var(--color-earth-soft);
 }
 
 .floatingField label {
@@ -281,7 +281,7 @@
   transform: translateY(-50%);
   font-size: 12px;
   font-weight: 600;
-  color: var(--sage-dark);
+  color: var(--color-earth);
 }
 
 .cardTitle {

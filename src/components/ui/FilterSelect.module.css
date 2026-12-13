@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: 10px;
   background-color: #ffffff;
-  border: 1px solid rgba(10, 31, 77, 0.22);
+  border: 1.5px solid var(--color-earth);
   border-radius: 9999px;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -26,13 +26,13 @@
 
 .trigger:hover {
   background-color: #f4f8ff;
-  border-color: #2459c9;
+  border-color: var(--color-earth-hover);
 }
 
 .triggerOpen,
 .trigger:focus-visible {
   outline: none;
-  border-color: #2459c9;
+  border-color: var(--color-earth-hover);
   box-shadow: 0 0 0 3px rgba(36, 89, 201, 0.14);
 }
 
@@ -57,8 +57,8 @@
   list-style: none;
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(10, 31, 77, 0.14);
-  border-top: 2px solid #2459c9;
+  border: 1px solid var(--color-earth);
+  border-top: 2px solid var(--color-earth);
   border-radius: 16px;
   box-shadow: 0 18px 40px -12px rgba(3, 10, 31, 0.22);
   z-index: 40;
@@ -107,11 +107,11 @@
 
 .optionActive {
   background-color: #eaf4ff;
-  color: #2459c9;
+  color: var(--color-earth);
   font-weight: 600;
 }
 
 .check {
-  color: #2459c9;
+  color: var(--color-earth);
   flex-shrink: 0;
 }

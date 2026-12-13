@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { BackButton } from '../../components/ui/BackButton';
 import { Button } from '../../components/ui/Button';
+import { FilterSelect } from '../../components/ui/FilterSelect';
 import { Spinner } from '../../components/ui/Spinner';
 import { useCase } from '../../hooks/cases/useCase';
 import { useUpdateCase } from '../../hooks/cases/useUpdateCase';
@@ -37,6 +38,7 @@ export const CaseWorkspace = () => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [editing, setEditing] = useState(false);
+  const [editMatterType, setEditMatterType] = useState<MatterType>('Other');
   const [closeModalOpen, setCloseModalOpen] = useState(false);
   const [confirmName, setConfirmName] = useState('');
   const uploadInputRef = useRef<HTMLInputElement>(null);
@@ -181,7 +183,10 @@ export const CaseWorkspace = () => {
 
         {activeTab !== 'reverse-search' && (
           <div className={styles.headerActions}>
-            <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+            <Button variant="secondary" size="sm" onClick={() => {
+              setEditMatterType(currentCase.matterType);
+              setEditing(true);
+            }}>
               Edit
             </Button>
             <Button
@@ -252,7 +257,7 @@ export const CaseWorkspace = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h3 className={styles.cardTitle} style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#1d4ed8', margin: 0 }}>
+              <h3 className={styles.cardTitle} style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-primary)', margin: 0 }}>
                 Edit Case Details
               </h3>
               <button
@@ -286,10 +291,16 @@ export const CaseWorkspace = () => {
                 <label htmlFor="edit-case-client">Client Name *</label>
               </div>
               <div className={styles.floatingField}>
-                <select id="edit-case-matter" name="matterType" defaultValue={currentCase.matterType}>
-                  {matterTypes.map((type) => <option key={type}>{type}</option>)}
-                </select>
-                <label htmlFor="edit-case-matter">Matter Type</label>
+                <input type="hidden" name="matterType" value={editMatterType} />
+                <FilterSelect
+                  value={editMatterType}
+                  ariaLabel="Matter Type"
+                  options={matterTypes.map((type) => ({ value: type, label: type }))}
+                  onChange={(val) => setEditMatterType(val as MatterType)}
+                />
+                <label style={{ top: 0, transform: 'translateY(-50%)', fontSize: 12, fontWeight: 600, color: 'var(--color-earth)' }}>
+                  Matter Type
+                </label>
               </div>
               <div className={`${styles.floatingField} ${styles.floatingFull}`}>
                 <textarea

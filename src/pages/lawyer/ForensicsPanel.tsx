@@ -77,7 +77,11 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
       toast.success('Report exported.');
       queryClient.invalidateQueries({ queryKey: ['reports', caseId] });
       if (report.reportId) {
-        await reportsApi.download(caseId, report.reportId);
+        try {
+          await reportsApi.download(caseId, report.reportId);
+        } catch (err) {
+          toast.error(apiErrorMessage(err, 'Report exported, but download failed.'));
+        }
       }
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'Failed to export report.')),

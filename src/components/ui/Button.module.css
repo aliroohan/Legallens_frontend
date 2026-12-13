@@ -57,13 +57,13 @@
 .primary {
   background: var(--sage-dark);
   color: #ffffff;
-  border-color: var(--sage-dark);
+  border-color: var(--color-earth);
   box-shadow: none;
 }
 
 .primary:hover:not(:disabled) {
   background: var(--sage-hover);
-  border-color: var(--sage-hover);
+  border-color: var(--color-earth-hover);
   box-shadow: none;
   transform: translateY(-1px);
 }
@@ -73,16 +73,16 @@
 }
 
 .secondary {
-  background-color: var(--surface-elevated);
-  color: var(--text-primary);
-  border-color: var(--border);
+  background-color: var(--color-earth-light);
+  color: var(--color-earth-hover);
+  border-color: rgba(139, 111, 71, 0.35);
   box-shadow: var(--shadow-sm);
 }
 
 .secondary:hover:not(:disabled) {
-  background-color: var(--sage-light);
-  border-color: var(--border-strong);
-  color: var(--brand-text);
+  background-color: var(--color-earth-soft);
+  border-color: var(--color-earth);
+  color: var(--color-earth-hover);
   transform: translateY(-1px);
 }
 
@@ -142,5 +142,7 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

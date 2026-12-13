@@ -2,7 +2,6 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
-  FileCheck2,
   ArrowRight,
   FolderOpen,
 } from 'lucide-react';
@@ -267,11 +266,6 @@ export const Dashboard = () => {
           <div className={styles.bentoBody}>
             <span className={styles.bentoValue}>{totalEvidence}</span>
             <span className={styles.bentoMeta}>Evidence across recent cases</span>
-          </div>
-          <div className={styles.bentoPillRow}>
-            <span className={styles.bentoPill}>
-              <FileCheck2 size={13} /> Indexed Vault
-            </span>
           </div>
         </article>
 

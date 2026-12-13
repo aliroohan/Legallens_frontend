@@ -45,7 +45,7 @@
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
   font-weight: 500;
-  color: #cfe8ff;
+  color: var(--color-earth);
   letter-spacing: -0.02em;
 }
 
@@ -74,14 +74,15 @@
 }
 
 .pills li {
-  border: 1px solid rgba(191, 219, 254, 0.72);
+  background: var(--color-earth);
+  border: 1px solid var(--color-earth-hover);
   border-radius: 999px;
   padding: 7px 13px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #eff6ff;
+  color: #0f172a;
   line-height: 1;
 }
 
@@ -241,7 +242,7 @@
 .bentoPattern,
 .bentoDark {
   background: #ffffff;
-  color: #0a1f4d;
+  color: #0f172a;
   border-color: rgba(36, 89, 201, 0.28);
 }
 
@@ -255,13 +256,13 @@
 .bentoTitle {
   font-size: 14px;
   font-weight: 600;
-  color: #0a1f4d;
+  color: #0f172a;
 }
 
 .bentoTitleLight {
   font-size: 14px;
   font-weight: 600;
-  color: #0a1f4d;
+  color: #0f172a;
 }
 
 .bentoSub {
@@ -305,7 +306,7 @@
   font-family: 'Newsreader', Georgia, serif;
   font-size: 26px;
   font-weight: 600;
-  color: #0a1f4d;
+  color: #0f172a;
 }
 
 .bentoLegend {
@@ -332,7 +333,7 @@
 
 .legendVal {
   font-weight: 600;
-  color: #0a1f4d;
+  color: #0f172a;
 }
 
 .bentoBody {
@@ -346,7 +347,7 @@
   font-size: 38px;
   font-weight: 600;
   line-height: 1;
-  color: #0a1f4d;
+  color: #0f172a;
 }
 
 .bentoValueLight {
@@ -354,7 +355,7 @@
   font-size: 38px;
   font-weight: 600;
   line-height: 1;
-  color: #0a1f4d;
+  color: #0f172a;
 }
 
 .bentoMeta {

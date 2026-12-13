@@ -29,7 +29,7 @@
   background: rgba(3, 10, 31, 0.28);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 0.5px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--color-earth);
   box-shadow: none;
   color: #ffffff;
   transition:
@@ -42,7 +42,7 @@
 
 .headerScrolled .pill {
   background: #ffffff;
-  border-color: var(--sage-dark);
+  border-color: var(--color-earth);
   box-shadow: var(--shadow-md);
   color: #0f172a;
 }
@@ -55,7 +55,7 @@
 }
 
 .headerScrolled .navItemActive {
-  border: 1px solid var(--sage-dark);
+  border: 1px solid var(--color-earth);
   background: var(--sage-soft);
 }
 
@@ -74,7 +74,7 @@
 
 .headerShell:not(.headerScrolled) .navItemActive {
   background: rgba(255, 255, 255, 0.18) !important;
-  border: 1px solid #ffffff !important;
+  border: 1px solid var(--color-earth) !important;
 }
 
 .headerShell:not(.headerScrolled) .brandDivider {
@@ -285,7 +285,7 @@
   padding: 4px 14px 4px 5px;
   border-radius: 9999px;
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--color-earth);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -300,12 +300,12 @@
 
 .accountPill:hover {
   background: rgba(255, 255, 255, 0.14);
-  border-color: #ffffff;
+  border-color: var(--color-earth);
 }
 
 .headerScrolled .accountPill {
   background: transparent;
-  border-color: var(--sage-dark);
+  border-color: var(--color-earth);
   color: #0f172a;
 }
 
@@ -331,7 +331,7 @@
 
 .headerScrolled .userAvatar {
   background: var(--sage-dark);
-  border-color: var(--sage-dark);
+  border-color: var(--color-earth);
   color: #ffffff;
 }
 
@@ -367,7 +367,7 @@
   top: calc(100% + 14px);
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(14px);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--color-earth);
   border-top: 2px solid var(--sage-dark);
   border-radius: 16px;
   z-index: 60;
@@ -584,7 +584,7 @@
   padding: 10px 12px;
   border-radius: 12px;
   background: #f4f8ff;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--color-earth);
 }
 
 .accountMetaRow {
@@ -629,7 +629,7 @@
   font-weight: var(--fw-bold);
   color: var(--sage-dark);
   background: transparent;
-  border: 1px solid var(--sage-dark);
+  border: 1px solid var(--color-earth);
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
