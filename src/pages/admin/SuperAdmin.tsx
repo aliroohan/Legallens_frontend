@@ -440,8 +440,10 @@ export const SuperAdmin = () => {
                   <td>{user.name}<div>{user.email}</div></td>
                   <td>{user.barId}</td>
                   <td>
-                    <Button type="button" size="sm" onClick={() => verify.mutate({ userId: user.id, status: 'verified' })}>Verify</Button>
-                    <Button type="button" size="sm" variant="danger" onClick={() => verify.mutate({ userId: user.id, status: 'rejected' })}>Reject</Button>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                      <Button type="button" size="sm" onClick={() => verify.mutate({ userId: user.id, status: 'verified' })}>Verify</Button>
+                      <Button type="button" size="sm" variant="danger" onClick={() => verify.mutate({ userId: user.id, status: 'rejected' })}>Reject</Button>
+                    </div>
                   </td>
                 </tr>
               ))}
