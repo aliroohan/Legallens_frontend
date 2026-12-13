@@ -59,13 +59,23 @@ export const adminApi = {
     return (res.data.data ?? []).map(asUser);
   },
 
-  addLawyer: async (payload: { name: string; email: string; barId: string; password?: string }) => {
+  addLawyer: async (payload: {
+    name: string;
+    email: string;
+    barId: string;
+    password?: string;
+    allocatedStorageBytes?: number;
+    monthlyForensicLimit?: number;
+  }) => {
     const res = await apiClient.post('/organizations/lawyers', payload);
     const data = res.data.data as { lawyer: User; tempPassword?: string };
     return { lawyer: asUser(data.lawyer), tempPassword: data.tempPassword };
   },
 
-  updateLawyer: async (userId: string, payload: { name?: string; barId?: string }): Promise<User> => {
+  updateLawyer: async (
+    userId: string,
+    payload: { name?: string; barId?: string; allocatedStorageBytes?: number; monthlyForensicLimit?: number }
+  ): Promise<User> => {
     const res = await apiClient.patch<ApiResponse<User>>(`/organizations/lawyers/${userId}`, payload);
     return asUser(res.data.data as User);
   },

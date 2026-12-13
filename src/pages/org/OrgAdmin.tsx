@@ -7,8 +7,6 @@ import {
   ChevronDown,
   Copy,
   Cpu,
-  Eye,
-  EyeOff,
   Filter,
   HardDrive,
   KeyRound,
@@ -27,6 +25,8 @@ import { Spinner } from '../../components/ui/Spinner';
 import { apiErrorMessage } from '../../utils/homePath';
 import type { BarIdStatus, User } from '../../types';
 import styles from './OrgAdmin.module.css';
+// Same floating-field form styles as Super Admin's "Register Organization" form, for a consistent look.
+import formStyles from '../admin/Admin.module.css';
 
 type StatusFilter = 'all' | BarIdStatus;
 type SortOption = 'pending_first' | 'name_asc' | 'verified_first';
@@ -104,11 +104,12 @@ export const OrgAdmin = () => {
 
   // Modals & issued credential state
   const [onboardOpen, setOnboardOpen] = useState(false);
-  const [showTempPass, setShowTempPass] = useState(false);
   const [editingCounsel, setEditingCounsel] = useState<User | null>(null);
   const [selectedCounsel, setSelectedCounsel] = useState<User | null>(null);
   const [editName, setEditName] = useState('');
   const [editBarId, setEditBarId] = useState('');
+  const [editStorageGb, setEditStorageGb] = useState('0');
+  const [editRuns, setEditRuns] = useState('0');
   const [removingCounsel, setRemovingCounsel] = useState<User | null>(null);
   const [issuedCred, setIssuedCred] = useState<IssuedCredential | null>(null);
 
@@ -117,6 +118,8 @@ export const OrgAdmin = () => {
   const [newEmail, setNewEmail] = useState('');
   const [newBarId, setNewBarId] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [newStorageGb, setNewStorageGb] = useState('0');
+  const [newRuns, setNewRuns] = useState('0');
 
   const org = useQuery({ queryKey: ['org', 'me'], queryFn: adminApi.myOrg });
   const lawyersQuery = useQuery({
@@ -164,7 +167,8 @@ export const OrgAdmin = () => {
       setNewEmail('');
       setNewBarId('');
       setNewPassword('');
-      setShowTempPass(false);
+      setNewStorageGb('0');
+      setNewRuns('0');
       setOnboardOpen(false);
       queryClient.invalidateQueries({ queryKey: ['org', 'lawyers'] });
       queryClient.invalidateQueries({ queryKey: ['org', 'me'] });
@@ -198,11 +202,15 @@ export const OrgAdmin = () => {
       userId,
       name,
       barId,
+      allocatedStorageBytes,
+      monthlyForensicLimit,
     }: {
       userId: string;
       name: string;
       barId: string;
-    }) => adminApi.updateLawyer(userId, { name, barId }),
+      allocatedStorageBytes: number;
+      monthlyForensicLimit: number;
+    }) => adminApi.updateLawyer(userId, { name, barId, allocatedStorageBytes, monthlyForensicLimit }),
     onSuccess: () => {
       toast.success('Counsel profile updated.');
       setEditingCounsel(null);
@@ -343,6 +351,8 @@ export const OrgAdmin = () => {
     setEditingCounsel(member);
     setEditName(member.name);
     setEditBarId(member.barId || '');
+    setEditStorageGb(String(+((member.allocatedStorageBytes || 0) / 1024 ** 3).toFixed(2)));
+    setEditRuns(String(member.monthlyForensicLimit || 0));
   };
 
   return (
@@ -673,6 +683,18 @@ export const OrgAdmin = () => {
                 </div>
               )}
             </div>
+
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              icon={<UserPlus size={15} />}
+              onClick={() => setOnboardOpen(true)}
+              disabled={seatsRemaining <= 0}
+              title={seatsRemaining <= 0 ? 'User limit reached. Ask the Super Admin to raise it.' : undefined}
+            >
+              Add Member
+            </Button>
           </div>
         </div>
 
@@ -1004,6 +1026,8 @@ export const OrgAdmin = () => {
                 setEditingCounsel(selectedCounsel);
                 setEditName(selectedCounsel.name);
                 setEditBarId(selectedCounsel.barId || '');
+                setEditStorageGb(String(+((selectedCounsel.allocatedStorageBytes || 0) / 1024 ** 3).toFixed(2)));
+                setEditRuns(String(selectedCounsel.monthlyForensicLimit || 0));
               }}
             >
               Edit
@@ -1021,21 +1045,36 @@ export const OrgAdmin = () => {
       )}
       </div>
 
-      {/* ── Modal 1: Onboard New Counsel ── */}
+      {/* ── Modal 1: Onboard New Counsel (matches Super Admin "Register Organization") ── */}
       {onboardOpen && (
         <div
-          className={styles.modalBackdrop}
           role="dialog"
           aria-modal="true"
           aria-labelledby="onboard-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !addMutation.isPending) {
-              setOnboardOpen(false);
-            }
+          onClick={() => !addMutation.isPending && setOnboardOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.45)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 60,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
           }}
         >
           <form
-            className={styles.modalCard}
+            className={formStyles.form}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 560,
+              background: '#ffffff',
+              borderRadius: 16,
+              padding: 24,
+              boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.24)',
+            }}
             onSubmit={(event) => {
               event.preventDefault();
               addMutation.mutate({
@@ -1043,123 +1082,91 @@ export const OrgAdmin = () => {
                 email: newEmail.trim(),
                 barId: newBarId.trim(),
                 password: newPassword.trim() || undefined,
+                allocatedStorageBytes: Math.round((Number(newStorageGb) || 0) * 1024 ** 3),
+                monthlyForensicLimit: Number(newRuns) || 0,
               });
             }}
           >
-            <div className={styles.modalHeader}>
-              <div>
-                <h3 id="onboard-modal-title" className={styles.modalTitle}>
-                  Onboard Practice Counsel
-                </h3>
-                <p className={styles.modalSubtitle}>
-                  Enroll an attorney under {orgData?.name || 'your practice'}.{' '}
-                  {seatsRemaining} seat{seatsRemaining === 1 ? '' : 's'} remaining.
-                </p>
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <h2
+                id="onboard-modal-title"
+                style={{ margin: 0, fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-primary)' }}
+              >
+                Add Member
+              </h2>
               <button
                 type="button"
-                className={styles.modalCloseBtn}
                 onClick={() => setOnboardOpen(false)}
-                aria-label="Close modal"
+                aria-label="Close"
+                style={{ border: 'none', background: 'transparent', fontSize: 18, color: '#64748b', cursor: 'pointer' }}
               >
-                <X size={18} />
+                ×
               </button>
             </div>
 
-            <div className={styles.modalBody}>
-              <div className={styles.fieldGroup}>
-                <label htmlFor="onboard-name" className={styles.fieldLabel}>
-                  Full Legal Name
-                </label>
-                <input
-                  id="onboard-name"
-                  className={styles.fieldInput}
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Adv. Ayesha Khan"
-                  required
-                  autoFocus
-                />
+            <div className={formStyles.floatingGrid}>
+              <div className={formStyles.floatingField}>
+                <input id="onboard-name" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder=" " required autoFocus />
+                <label htmlFor="onboard-name">Full Name *</label>
               </div>
-
-              <div className={styles.fieldGroup}>
-                <label htmlFor="onboard-email" className={styles.fieldLabel}>
-                  Official Work Email
-                </label>
-                <input
-                  id="onboard-email"
-                  type="email"
-                  className={styles.fieldInput}
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  placeholder="counsel@firm.com"
-                  required
-                />
+              <div className={formStyles.floatingField}>
+                <input id="onboard-email" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder=" " required />
+                <label htmlFor="onboard-email">Email *</label>
               </div>
-
-              <div className={styles.fieldGroup}>
-                <label htmlFor="onboard-barid" className={styles.fieldLabel}>
-                  Bar Council License ID
-                </label>
-                <input
-                  id="onboard-barid"
-                  className={styles.fieldInput}
-                  value={newBarId}
-                  onChange={(e) => setNewBarId(e.target.value)}
-                  placeholder="e.g. BAR-1042"
-                  required
-                />
+              <div className={formStyles.floatingField}>
+                <input id="onboard-barid" value={newBarId} onChange={(e) => setNewBarId(e.target.value)} placeholder=" " required />
+                <label htmlFor="onboard-barid">Bar Council ID *</label>
               </div>
-
-              <div className={styles.fieldGroup}>
-                <label htmlFor="onboard-password" className={styles.fieldLabel}>
-                  Temporary Password
-                  <span className={styles.fieldOptional}>(Optional)</span>
-                </label>
-                <div className={styles.inputWrap}>
-                  <input
-                    id="onboard-password"
-                    type={showTempPass ? 'text' : 'password'}
-                    className={`${styles.fieldInput} ${styles.fieldInputWithIcon}`}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Leave blank to auto-generate securely"
-                    minLength={6}
-                  />
-                  <button
-                    type="button"
-                    className={styles.inputActionBtn}
-                    onClick={() => setShowTempPass((prev) => !prev)}
-                    aria-label={showTempPass ? 'Hide password' : 'Show password'}
-                  >
-                    {showTempPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-                <span className={styles.fieldHint}>
-                  If omitted, a secure temporary password will be generated and shown on
-                  screen for you to share.
-                </span>
+              <div className={formStyles.floatingField}>
+                <input
+                  id="onboard-password"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder=" "
+                  minLength={6}
+                />
+                <label htmlFor="onboard-password">Temporary Password</label>
+              </div>
+              <div className={formStyles.floatingField}>
+                <input
+                  id="onboard-storage"
+                  type="number"
+                  min={0}
+                  step="0.1"
+                  value={newStorageGb}
+                  onChange={(e) => setNewStorageGb(e.target.value)}
+                  placeholder=" "
+                  aria-describedby="onboard-hint"
+                />
+                <label htmlFor="onboard-storage">Allocated Storage (GB)</label>
+              </div>
+              <div className={formStyles.floatingField}>
+                <input
+                  id="onboard-runs"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={newRuns}
+                  onChange={(e) => setNewRuns(e.target.value)}
+                  placeholder=" "
+                  aria-describedby="onboard-hint"
+                />
+                <label htmlFor="onboard-runs">Monthly Forensic Limit</label>
               </div>
             </div>
 
-            <div className={styles.modalFooter}>
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                onClick={() => setOnboardOpen(false)}
-                disabled={addMutation.isPending}
-              >
+            <p id="onboard-hint" style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
+              {seatsRemaining} seat{seatsRemaining === 1 ? '' : 's'} remaining. Leave the password blank to generate one.
+              Set a limit to 0 to share the organization's remaining pool.
+            </p>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 14 }}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setOnboardOpen(false)} disabled={addMutation.isPending}>
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                size="md"
-                isLoading={addMutation.isPending}
-                icon={<UserPlus size={15} />}
-              >
-                Enroll Counsel
+              <Button type="submit" size="sm" isLoading={addMutation.isPending}>
+                Add member
               </Button>
             </div>
           </form>
@@ -1187,6 +1194,8 @@ export const OrgAdmin = () => {
                 userId: editingCounsel.id,
                 name: editName.trim(),
                 barId: editBarId.trim(),
+                allocatedStorageBytes: Math.round(Number(editStorageGb) * 1024 ** 3),
+                monthlyForensicLimit: Number(editRuns),
               });
             }}
           >
@@ -1233,6 +1242,44 @@ export const OrgAdmin = () => {
                   onChange={(e) => setEditBarId(e.target.value)}
                   required
                 />
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label htmlFor="edit-counsel-storage" className={styles.fieldLabel}>
+                  Storage limit (GB)
+                </label>
+                <input
+                  id="edit-counsel-storage"
+                  className={styles.fieldInput}
+                  type="number"
+                  min={0}
+                  step={0.01}
+                  value={editStorageGb}
+                  onChange={(e) => setEditStorageGb(e.target.value)}
+                  aria-describedby="edit-counsel-limits-hint"
+                  required
+                />
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label htmlFor="edit-counsel-runs" className={styles.fieldLabel}>
+                  Monthly analysis runs
+                </label>
+                <input
+                  id="edit-counsel-runs"
+                  className={styles.fieldInput}
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={editRuns}
+                  onChange={(e) => setEditRuns(e.target.value)}
+                  aria-describedby="edit-counsel-limits-hint"
+                  required
+                />
+                <p id="edit-counsel-limits-hint" className={styles.modalSubtitle}>
+                  Set 0 to let this member share the organization's remaining pool. Limits are taken from your
+                  organization's total.
+                </p>
               </div>
             </div>
 
