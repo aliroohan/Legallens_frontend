@@ -51,3 +51,11 @@ export function summarizeResults(results: ForensicResult[]) {
 
   return summary;
 }
+
+/** Score colour: green below 0.35, amber below 0.7, red above. Matches the backend's verdict wording. */
+export function scoreColor(score: number | null): string {
+  if (score === null) return '#94a3b8';
+  if (score < 0.35) return '#10b981';
+  if (score < 0.7) return '#f59e0b';
+  return '#ef4444';
+}

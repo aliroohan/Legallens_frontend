@@ -9,16 +9,11 @@ import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Spinner } from '../../components/ui/Spinner';
 import type { ForensicResult, ModuleResult } from '../../types';
-import { MODULE_TITLES, fusionLine, MODULE_KEYS } from '../../utils/forensics';
+import { MODULE_TITLES, fusionLine, MODULE_KEYS, scoreColor } from '../../utils/forensics';
+import { ModuleFindings } from '../../components/forensics/ModuleFindings';
 import { apiErrorMessage } from '../../utils/homePath';
 import styles from './CaseWorkspace.module.css';
 
-function scoreColor(score: number | null): string {
-  if (score === null) return '#94a3b8';
-  if (score < 0.35) return '#10b981';
-  if (score < 0.7) return '#f59e0b';
-  return '#ef4444';
-}
 
 export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
   const queryClient = useQueryClient();
@@ -388,7 +383,9 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
                   justifyContent: 'center',
                 }}
               >
-                {selectedMod?.heatmapBase64 ? (
+                {selectedModKey === 'exif' ? (
+                  <MetadataTable data={selectedMod?.details?.data} />
+                ) : selectedMod?.heatmapBase64 ? (
                   <img
                     src={`data:image/png;base64,${selectedMod.heatmapBase64}`}
                     alt={`${MODULE_TITLES[selectedModKey] || selectedModKey} heatmap`}
@@ -402,7 +399,7 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
                   />
                 ) : null}
               </div>
-              {!selectedMod?.heatmapBase64 && (
+              {!selectedMod?.heatmapBase64 && selectedModKey !== 'exif' && (
                 <p style={{ margin: '10px 0 0', fontSize: 12, color: '#94a3b8' }}>
                   No visual heatmap for this technique — inspect findings on the right.
                 </p>
@@ -478,9 +475,7 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
                     tone={selectedMod.status === 'success' ? 'success' : selectedMod.status === 'failed' ? 'danger' : 'neutral'}
                   />
                 </div>
-                <p style={{ margin: 0, fontSize: 13, color: '#334155', lineHeight: 1.5 }}>
-                  {selectedMod.explanation || 'No additional explanation provided.'}
-                </p>
+                <ModuleFindings result={selectedMod} />
               </div>
             )}
           </div>
@@ -547,3 +542,44 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
     </div>
   );
 };
+
+/** Metadata (EXIF) fields as a two-column table; nested values such as GPS are shown as "key: value" pairs. */
+function MetadataTable({ data }: { data?: Record<string, unknown> }) {
+  const rows = Object.entries(data ?? {});
+  if (rows.length === 0) {
+    return <p style={{ margin: 0, fontSize: 13, color: '#94a3b8' }}>No metadata fields were extracted from this image.</p>;
+  }
+  const show = (value: unknown) =>
+    value && typeof value === 'object'
+      ? Object.entries(value as Record<string, unknown>).map(([k, v]) => `${k}: ${String(v)}`).join(', ')
+      : String(value ?? '—');
+  return (
+    <div style={{ width: '100%', height: '100%', overflow: 'auto', alignSelf: 'stretch' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e2e8f0' }}>
+        <caption style={{ textAlign: 'left', padding: '0 12px 10px', color: '#94a3b8', fontSize: 12 }}>
+          {rows.length} metadata field{rows.length === 1 ? '' : 's'} extracted
+        </caption>
+        <thead>
+          <tr style={{ position: 'sticky', top: 0, background: '#0b1220' }}>
+            <th scope="col" style={{ textAlign: 'left', padding: '10px 12px', color: '#94a3b8', fontWeight: 600, width: '40%' }}>
+              Field
+            </th>
+            <th scope="col" style={{ textAlign: 'left', padding: '10px 12px', color: '#94a3b8', fontWeight: 600 }}>
+              Value
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([field, value]) => (
+            <tr key={field} style={{ borderTop: '1px solid #1e293b' }}>
+              <th scope="row" style={{ textAlign: 'left', padding: '10px 12px', fontWeight: 500, color: '#cbd5e1' }}>
+                {field}
+              </th>
+              <td style={{ padding: '10px 12px', fontFamily: 'ui-monospace, monospace', wordBreak: 'break-word' }}>{show(value)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -23,6 +23,7 @@ import { adminApi } from '../../api/admin.api';
 import { Button } from '../../components/ui/Button';
 import { Spinner } from '../../components/ui/Spinner';
 import { apiErrorMessage } from '../../utils/homePath';
+import { useAuthStore } from '../../store/authStore';
 import type { BarIdStatus, User } from '../../types';
 import styles from './OrgAdmin.module.css';
 // Same floating-field form styles as Super Admin's "Register Organization" form, for a consistent look.
@@ -120,6 +121,7 @@ export const OrgAdmin = () => {
   const [newPassword, setNewPassword] = useState('');
   const [newStorageGb, setNewStorageGb] = useState('0');
   const [newRuns, setNewRuns] = useState('0');
+  const [myLimitsOpen, setMyLimitsOpen] = useState(false);
 
   const org = useQuery({ queryKey: ['org', 'me'], queryFn: adminApi.myOrg });
   const lawyersQuery = useQuery({
@@ -138,6 +140,7 @@ export const OrgAdmin = () => {
       if (event.key === 'Escape') {
         setOpenMenu(null);
         setOnboardOpen(false);
+        setMyLimitsOpen(false);
         setEditingCounsel(null);
         setRemovingCounsel(null);
       }
@@ -249,6 +252,21 @@ export const OrgAdmin = () => {
     },
     onError: (error) =>
       toast.error(apiErrorMessage(error, 'Unable to remove counsel member.')),
+  });
+
+  const authUserId = useAuthStore((state) => state.user?.id);
+  // The lawyers endpoint returns every active org user; the admin's own row carries their personal limits.
+  const me = (lawyersQuery.data ?? []).find((member) => member.id === authUserId);
+
+  const myLimitsMutation = useMutation({
+    mutationFn: (payload: { allocatedStorageBytes: number; monthlyForensicLimit: number }) =>
+      adminApi.updateLawyer(me!.id, payload),
+    onSuccess: () => {
+      toast.success('Your limits were updated.');
+      setMyLimitsOpen(false);
+      queryClient.invalidateQueries({ queryKey: ['org', 'lawyers'] });
+    },
+    onError: (error) => toast.error(apiErrorMessage(error, 'Unable to update your limits.')),
   });
 
   const allCounsel = useMemo(
@@ -543,6 +561,35 @@ export const OrgAdmin = () => {
           </div>
         </div>
       </section>
+
+      {/* ── The org admin's own personal limits ── */}
+      {me && (
+        <section
+          className={styles.directoryCard}
+          aria-labelledby="my-limits-title"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 32, padding: '18px 24px', flexWrap: 'wrap', marginBottom: 20 }}
+        >
+          <h2 id="my-limits-title" className={styles.directoryTitle} style={{ marginRight: 'auto' }}>
+            My limits
+          </h2>
+          <div>
+            <span className={styles.metricLabel}>Storage</span>
+            <div>
+              {formatBytes(me.usedStorageBytes)} of{' '}
+              {me.allocatedStorageBytes ? formatBytes(me.allocatedStorageBytes) : 'shared pool'}
+            </div>
+          </div>
+          <div>
+            <span className={styles.metricLabel}>Analyses this month</span>
+            <div>
+              {me.currentMonthForensicRuns ?? 0} / {me.monthlyForensicLimit || 'shared pool'}
+            </div>
+          </div>
+          <Button type="button" variant="secondary" size="sm" icon={<Pencil size={14} />} onClick={() => setMyLimitsOpen(true)}>
+            Edit
+          </Button>
+        </section>
+      )}
 
       {/* ── Counsel Roster & Modern Table + Side Detail Panel ── */}
       <div
@@ -1167,6 +1214,111 @@ export const OrgAdmin = () => {
               </Button>
               <Button type="submit" size="sm" isLoading={addMutation.isPending}>
                 Add member
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* ── Modal: Edit my own limits (same look as Add Member) ── */}
+      {myLimitsOpen && me && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="my-limits-modal-title"
+          onClick={() => !myLimitsMutation.isPending && setMyLimitsOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.45)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 60,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <form
+            className={formStyles.form}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 480,
+              background: '#ffffff',
+              borderRadius: 16,
+              padding: 24,
+              boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.24)',
+            }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              myLimitsMutation.mutate({
+                allocatedStorageBytes: Math.round((Number(form.get('storageGb')) || 0) * 1024 ** 3),
+                monthlyForensicLimit: Number(form.get('runs')) || 0,
+              });
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <h2
+                id="my-limits-modal-title"
+                style={{ margin: 0, fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-primary)' }}
+              >
+                Edit My Limits
+              </h2>
+              <button
+                type="button"
+                onClick={() => setMyLimitsOpen(false)}
+                aria-label="Close"
+                style={{ border: 'none', background: 'transparent', fontSize: 18, color: '#64748b', cursor: 'pointer' }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className={formStyles.floatingGrid}>
+              <div className={formStyles.floatingField}>
+                <input
+                  id="my-storage"
+                  name="storageGb"
+                  type="number"
+                  min={0}
+                  step="0.1"
+                  defaultValue={+((me.allocatedStorageBytes || 0) / 1024 ** 3).toFixed(2)}
+                  placeholder=" "
+                  aria-describedby="my-limits-hint"
+                  required
+                  autoFocus
+                />
+                <label htmlFor="my-storage">Allocated Storage (GB) *</label>
+              </div>
+              <div className={formStyles.floatingField}>
+                <input
+                  id="my-runs"
+                  name="runs"
+                  type="number"
+                  min={0}
+                  step={1}
+                  defaultValue={me.monthlyForensicLimit || 0}
+                  placeholder=" "
+                  aria-describedby="my-limits-hint"
+                  required
+                />
+                <label htmlFor="my-runs">Monthly Forensic Limit *</label>
+              </div>
+            </div>
+
+            <p id="my-limits-hint" style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
+              Taken from your organization's total, like any member's limits. Set 0 to share the organization's
+              remaining pool.
+            </p>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 14 }}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setMyLimitsOpen(false)} disabled={myLimitsMutation.isPending}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" isLoading={myLimitsMutation.isPending}>
+                Save limits
               </Button>
             </div>
           </form>

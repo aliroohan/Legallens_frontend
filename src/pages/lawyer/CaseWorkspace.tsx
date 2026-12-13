@@ -103,7 +103,9 @@ export const CaseWorkspace = () => {
 
   return (
     <div className={styles.container}>
-      {/* Sub-Navigation below main nav */}
+      {/* Back arrow on the same row as the sub-navigation */}
+      <div className={styles.navRow}>
+      <BackButton to="/cases" label="Cases" />
       <div className={styles.tabBar} role="tablist" aria-label="Case workspace sections">
         <button
           type="button"
@@ -164,8 +166,7 @@ export const CaseWorkspace = () => {
           <Search size={16} /> Reverse image search
         </button>
       </div>
-
-      <BackButton to="/cases" label="Cases" />
+      </div>
 
       {/* Case Title Bar */}
       <div

@@ -11,6 +11,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import type { EvidenceFile, FileCategory, ForensicResult, ModuleResult } from '../../types';
 import { apiErrorMessage } from '../../utils/homePath';
 import { LABEL_MEANING, MODULE_TITLES, MODULE_KEYS } from '../../utils/forensics';
+import { ModuleFindings } from '../../components/forensics/ModuleFindings';
 import styles from './CaseWorkspace.module.css';
 
 
@@ -278,7 +279,7 @@ function ModuleDetail({ moduleKey, result }: { moduleKey: string; result: Module
           <span className={styles.scoreChipLabel}>score</span>
         </span>
       </div>
-      <p className={styles.muted}>{result.explanation}</p>
+      <ModuleFindings result={result} />
       {result.heatmapBase64 && (
         <img className={styles.heatmap} alt={`${title} visualization`} src={`data:image/png;base64,${result.heatmapBase64}`} />
       )}

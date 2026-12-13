@@ -88,6 +88,19 @@
 }
 
 /* ── Sub-Nav Tab Bar ── */
+/* Back arrow | centred tabs | empty column of the same width, so the tabs stay centred */
+.navRow {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.navRow .tabBar {
+  margin-bottom: 0;
+}
+
 .tabBar {
   display: flex;
   align-items: center;

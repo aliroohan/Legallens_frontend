@@ -138,6 +138,14 @@ export interface ModuleResult {
     sourceName?: string;
     findings?: string[];
     inconclusive?: boolean;
+    /** One-line verdict, e.g. "Strong signs of manipulation." */
+    summary?: string;
+    /** What the technique checks. */
+    description?: string;
+    /** Suspicious indicators (metadata module). */
+    flags?: string[];
+    /** Extracted fields; only the metadata (exif) module sends these. */
+    data?: Record<string, unknown>;
   };
 }
 
