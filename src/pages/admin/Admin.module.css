@@ -24,30 +24,42 @@
 .tabs {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  justify-content: center;
+  gap: 8px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--border);
+  margin: 0 auto 8px;
+  padding: 6px 10px;
+  background: var(--surface-white);
+  border: 1.5px solid var(--color-earth);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.08);
+  width: fit-content;
 }
 
 .tab {
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-sm);
+  padding: 8px 18px;
+  font-size: 14px;
   font-weight: var(--fw-medium);
-  color: var(--text-secondary);
+  color: #0f172a;
   background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
 .tab:hover {
-  color: var(--text-primary);
+  color: var(--sage-dark);
+  background: var(--sage-light);
+  transform: translateY(-1px);
 }
 
 .tabActive {
-  color: var(--sage-dark);
-  border-bottom-color: var(--sage-dark);
-  font-weight: var(--fw-bold);
+  color: #ffffff;
+  background: var(--sage-dark);
+  border-color: var(--color-earth);
+  box-shadow: 0 4px 12px -2px rgba(27, 77, 62, 0.25);
+  font-weight: var(--fw-semibold);
 }
 
 .table {
@@ -297,4 +309,56 @@ select {
   .metricsGrid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* ── Outlined Floating-Label Form ── */
+.floatingGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.floatingField {
+  position: relative;
+}
+
+.floatingField input {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.floatingField input:focus {
+  border-color: var(--color-earth);
+  box-shadow: 0 0 0 3px var(--color-earth-soft);
+}
+
+.floatingField label {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #ffffff;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  pointer-events: none;
+  transition: all 150ms ease;
+}
+
+.floatingField input:focus + label,
+.floatingField input:not(:placeholder-shown) + label {
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-earth);
 }
