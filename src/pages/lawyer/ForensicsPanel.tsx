@@ -67,7 +67,8 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
   });
 
   const exportReport = useMutation({
-    mutationFn: () => reportsApi.exportCase(caseId),
+    // Report on the image selected in the Evidence picker, not the whole case.
+    mutationFn: () => reportsApi.exportCase(caseId, activeId),
     onSuccess: async (report) => {
       toast.success('Report exported.');
       queryClient.invalidateQueries({ queryKey: ['reports', caseId] });
@@ -280,6 +281,7 @@ export const ForensicsPanel = ({ caseId }: { caseId: string }) => {
             size="sm"
             icon={<FileDown size={14} />}
             isLoading={exportReport.isPending}
+            disabled={!activeId}
             onClick={() => exportReport.mutate()}
           >
             Export PDF

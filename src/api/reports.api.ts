@@ -2,8 +2,9 @@ import apiClient from './client';
 import type { ApiResponse, CaseReport } from '../types';
 
 export const reportsApi = {
-  exportCase: async (caseId: string): Promise<{ reportId: string }> => {
-    const res = await apiClient.post<ApiResponse<{ reportId: string }>>(`/cases/${caseId}/export`);
+  /** Pass `fileId` to report on that one image; omit it for the whole case. */
+  exportCase: async (caseId: string, fileId?: string): Promise<{ reportId: string }> => {
+    const res = await apiClient.post<ApiResponse<{ reportId: string }>>(`/cases/${caseId}/export`, fileId ? { fileId } : {});
     return res.data.data as { reportId: string };
   },
 
@@ -31,18 +32,18 @@ export const reportsApi = {
     } catch (error) {
       const data = (error as { response?: { data?: Blob } }).response?.data;
       if (data instanceof Blob) {
+        // The server sends errors as JSON, but a blob request delivers them as a Blob.
+        let message = 'Could not download the report.';
         try {
           const parsed = JSON.parse(await data.text()) as { error?: { message?: string } };
-          throw new Error(parsed.error?.message || 'Could not download the report.');
-        } catch (parseError) {
-          if (parseError instanceof SyntaxError) {
-            throw new Error('Could not download the report.');
-          }
-          throw parseError;
+          message = parsed.error?.message || message;
+        } catch {
+          // Not JSON: keep the generic message.
         }
+        throw new Error(message, { cause: error });
       }
       if (error instanceof Error) throw error;
-      throw new Error('Could not download the report.');
+      throw new Error('Could not download the report.', { cause: error });
     }
   },
 };
