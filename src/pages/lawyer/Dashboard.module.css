@@ -229,13 +229,18 @@
   justify-content: space-between;
   gap: 12px;
   border-radius: 24px;
-  border: 1px solid rgba(36, 89, 201, 0.25);
-  box-shadow: none;
-  transition: border-color 200ms ease;
+  border: 1.5px solid var(--color-earth) !important;
+  background-color: #ffffff !important;
+  background-image: radial-gradient(rgba(139, 121, 104, 0.16) 1px, transparent 1px) !important;
+  background-size: 16px 16px !important;
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
 }
 
 .metricCard:hover {
-  border-color: var(--sage-dark);
+  border-color: var(--color-earth-hover);
+  box-shadow: 0 14px 32px -10px rgba(139, 121, 104, 0.22);
+  transform: translateY(-2px);
 }
 
 .bentoIce,
