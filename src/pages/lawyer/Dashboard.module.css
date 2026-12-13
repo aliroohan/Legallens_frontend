@@ -79,7 +79,7 @@
   border-radius: 999px;
   padding: 7px 13px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #0f172a;
@@ -260,13 +260,13 @@
 
 .bentoTitle {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   color: #0f172a;
 }
 
 .bentoTitleLight {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   color: #0f172a;
 }
 
@@ -310,7 +310,7 @@
   position: absolute;
   font-family: 'Newsreader', Georgia, serif;
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 400;
   color: #0f172a;
 }
 
@@ -337,7 +337,7 @@
 }
 
 .legendVal {
-  font-weight: 600;
+  font-weight: 400;
   color: #0f172a;
 }
 
@@ -350,7 +350,7 @@
 .bentoValue {
   font-family: 'Newsreader', Georgia, serif;
   font-size: 38px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   color: #0f172a;
 }
@@ -358,7 +358,7 @@
 .bentoValueLight {
   font-family: 'Newsreader', Georgia, serif;
   font-size: 38px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   color: #0f172a;
 }
@@ -386,7 +386,7 @@
   background: var(--sage-dark);
   color: #ffffff;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .bentoBadgeIcon {
@@ -406,7 +406,7 @@
   background: var(--blue-sky);
   color: #030a1f;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .sparkSvg {
@@ -496,7 +496,7 @@
 
 .metricTitle {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
