@@ -225,26 +225,30 @@ export const Dashboard = () => {
             <span className={styles.bentoTitle}>Open cases</span>
           </div>
           <div className={styles.ringWrap}>
-            <svg viewBox="0 0 88 88" className={styles.ringSvg} aria-hidden="true">
+            <svg viewBox="0 0 110 110" className={styles.ringSvg} aria-hidden="true">
+              {/* Outer glass bezel */}
+              <circle cx="55" cy="55" r="50" fill="none" stroke="rgba(46, 125, 99, 0.2)" strokeWidth="2.5" />
+              <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(82, 183, 136, 0.28)" strokeWidth="1" />
+              {/* 4 cardinal ticks */}
+              <line x1="55" y1="3" x2="55" y2="12" stroke="var(--color-secondary)" strokeWidth="2" strokeLinecap="round" />
+              <line x1="55" y1="98" x2="55" y2="107" stroke="var(--color-secondary)" strokeWidth="2" strokeLinecap="round" />
+              <line x1="3" y1="55" x2="12" y2="55" stroke="var(--color-secondary)" strokeWidth="2" strokeLinecap="round" />
+              <line x1="98" y1="55" x2="107" y2="55" stroke="var(--color-secondary)" strokeWidth="2" strokeLinecap="round" />
+              {/* Fine dotted inner rings */}
+              <circle cx="55" cy="55" r="39" fill="none" stroke="rgba(27, 77, 62, 0.22)" strokeWidth="1" strokeDasharray="1.5 4.5" />
+              <circle cx="55" cy="55" r="28" fill="none" stroke="rgba(46, 125, 99, 0.2)" strokeWidth="1" strokeDasharray="1 4" />
+              {/* Active progress arc */}
               <circle
-                cx="44"
-                cy="44"
-                r="35"
-                fill="none"
-                stroke="var(--sage-soft)"
-                strokeWidth="8"
-              />
-              <circle
-                cx="44"
-                cy="44"
-                r="35"
+                cx="55"
+                cy="55"
+                r="34"
                 fill="none"
                 stroke="var(--sage-dark)"
-                strokeWidth="8"
+                strokeWidth="4.5"
                 strokeLinecap="round"
-                strokeDasharray="220"
-                strokeDashoffset={Math.max(24, 220 - Math.min(totalOpen, 20) * 9)}
-                transform="rotate(-90 44 44)"
+                strokeDasharray="214"
+                strokeDashoffset={Math.max(24, 214 - Math.min(totalOpen, 20) * 9)}
+                transform="rotate(-90 55 55)"
               />
             </svg>
             <span className={styles.ringValue}>{totalOpen}</span>
@@ -262,40 +266,57 @@ export const Dashboard = () => {
           <div className={styles.bentoHead}>
             <span className={styles.bentoTitle}>Files</span>
           </div>
-          <div className={styles.bentoBody}>
-            <span className={styles.bentoValue}>{totalEvidence}</span>
-            <span className={styles.bentoMeta}>Evidence across all cases</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: 'auto 0' }}>
+            <div className={styles.bentoBody} style={{ margin: 0 }}>
+              <span className={styles.bentoValue}>{totalEvidence}</span>
+              <span className={styles.bentoMeta}>Evidence across all cases</span>
+            </div>
+            <svg viewBox="0 0 100 92" width="76" height="70" aria-hidden="true" style={{ flexShrink: 0 }}>
+              {/* Isometric floor */}
+              <polygon points="50,86 12,64 50,42 88,64" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.2" />
+              {/* Left binders */}
+              <polygon points="22,62 22,38 32,32 32,56" fill="var(--color-accent-mint)" stroke="#0f241d" strokeWidth="1.1" />
+              <polygon points="32,68 32,44 42,38 42,62" fill="#94a3b8" stroke="#0f241d" strokeWidth="1.1" />
+              <polygon points="42,74 42,50 52,44 52,68" fill="var(--color-secondary)" stroke="#0f241d" strokeWidth="1.1" />
+              {/* Right binders */}
+              <polygon points="54,68 54,44 64,38 64,62" fill="var(--color-primary)" stroke="#0f241d" strokeWidth="1.1" />
+              <polygon points="64,62 64,38 74,32 74,56" fill="var(--color-earth)" stroke="#0f241d" strokeWidth="1.1" />
+              {/* Top tray */}
+              <polygon points="50,42 28,30 50,18 72,30" fill="#f8fafc" stroke="#64748b" strokeWidth="1.1" />
+              <polygon points="38,29 38,13 46,9 46,25" fill="#94a3b8" stroke="#0f241d" strokeWidth="1.1" />
+              <polygon points="47,34 47,18 55,14 55,30" fill="var(--color-accent-mint)" stroke="#0f241d" strokeWidth="1.1" />
+              <polygon points="56,39 56,23 64,19 64,35" fill="var(--color-primary)" stroke="#0f241d" strokeWidth="1.1" />
+            </svg>
           </div>
         </article>
 
-        {/* Card 3: Analyses — Sparkline */}
+        {/* Card 3: Analyses — DNA Helix */}
         <article className={`${styles.metricCard} ${styles.bentoDark}`}>
           <div className={styles.bentoHead}>
             <span className={styles.bentoTitleLight}>Analyses</span>
           </div>
-          <div className={styles.bentoBody}>
-            <span className={styles.bentoValueLight}>{analysisUsed}</span>
-            <span className={styles.bentoMetaLight}>
-              of {analysisLimit ?? '—'} this month ({Math.round(analysisPct)}%)
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: 'auto 0' }}>
+            <div className={styles.bentoBody} style={{ margin: 0 }}>
+              <span className={styles.bentoValueLight}>{analysisUsed}</span>
+              <span className={styles.bentoMetaLight}>
+                of {analysisLimit ?? '—'} this month ({Math.round(analysisPct)}%)
+              </span>
+            </div>
+            <svg viewBox="0 0 80 96" width="64" height="76" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <g transform="rotate(16 40 48)" fill="none" stroke="var(--color-accent-mint)" strokeWidth="2.4" strokeLinecap="round">
+                <path d="M24 8 C24 24 56 24 56 44 C56 64 24 64 24 84" />
+                <path d="M56 8 C56 24 24 24 24 44 C24 64 56 64 56 84" />
+                <line x1="25" y1="13" x2="55" y2="13" />
+                <line x1="30" y1="20" x2="50" y2="20" />
+                <line x1="30" y1="30" x2="50" y2="30" />
+                <line x1="25" y1="38" x2="55" y2="38" />
+                <line x1="25" y1="50" x2="55" y2="50" />
+                <line x1="30" y1="58" x2="50" y2="58" />
+                <line x1="30" y1="70" x2="50" y2="70" />
+                <line x1="25" y1="78" x2="55" y2="78" />
+              </g>
+            </svg>
           </div>
-          <svg viewBox="0 0 180 42" className={styles.sparkSvg} aria-hidden="true">
-            <path
-              d="M4 34 C 28 34, 34 18, 56 22 C 78 26, 86 10, 112 16 C 134 22, 148 8, 172 10"
-              fill="none"
-              stroke="var(--sage-soft)"
-              strokeWidth="2"
-            />
-            <path
-              d="M4 34 C 28 34, 34 18, 56 22 C 78 26, 86 10, 112 16 C 134 22, 148 8, 172 10"
-              fill="none"
-              stroke="var(--blue-sky)"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <circle cx="172" cy="10" r="4" fill="var(--blue-sky)" />
-            <circle cx="172" cy="10" r="8" fill="var(--sage-soft)" />
-          </svg>
         </article>
 
         {/* Card 4: Storage — Deep Navy + Mini Bar Chart */}
@@ -304,15 +325,17 @@ export const Dashboard = () => {
             <span className={styles.bentoTitleLight}>Storage</span>
             <span className={styles.bentoChip}>{Math.round(storagePct)}%</span>
           </div>
-          <div className={styles.bentoBody}>
-            <span className={styles.bentoValueLight}>{usedStorage}</span>
-            <span className={styles.bentoMetaLight}>of {storageLimit}</span>
-          </div>
-          <div className={styles.miniBars} aria-hidden="true">
-            <span className={styles.miniBar} style={{ height: '42%' }} />
-            <span className={`${styles.miniBar} ${styles.miniBarActive}`} style={{ height: `${Math.max(28, Math.round(storagePct))}%` }} />
-            <span className={styles.miniBar} style={{ height: '58%' }} />
-            <span className={styles.miniBar} style={{ height: '34%' }} />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: 'auto 0' }}>
+            <div className={styles.bentoBody} style={{ margin: 0 }}>
+              <span className={styles.bentoValueLight}>{usedStorage}</span>
+              <span className={styles.bentoMetaLight}>of {storageLimit}</span>
+            </div>
+            <div className={styles.miniBars} aria-hidden="true" style={{ width: 92, height: 76, flexShrink: 0 }}>
+              <span className={styles.miniBar} style={{ height: '42%' }} />
+              <span className={`${styles.miniBar} ${styles.miniBarActive}`} style={{ height: `${Math.max(28, Math.round(storagePct))}%` }} />
+              <span className={styles.miniBar} style={{ height: '58%' }} />
+              <span className={styles.miniBar} style={{ height: '34%' }} />
+            </div>
           </div>
         </article>
         </div>
