@@ -223,7 +223,6 @@ export const Dashboard = () => {
         <article className={`${styles.metricCard} ${styles.bentoIce}`}>
           <div className={styles.bentoHead}>
             <span className={styles.bentoTitle}>Open cases</span>
-            <span className={styles.bentoSub}>Docket</span>
           </div>
           <div className={styles.ringWrap}>
             <svg viewBox="0 0 88 88" className={styles.ringSvg} aria-hidden="true">
@@ -319,7 +318,7 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      <div className={styles.createRow}>
+      <div className={styles.createRow} style={{ display: 'flex', justifyContent: 'flex-end', margin: '24px 0' }}>
         <Button
           variant="primary"
           size="lg"
