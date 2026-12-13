@@ -280,6 +280,11 @@ function StorageDashboard({ overview }: { overview: StorageOverview }) {
 export const SuperAdmin = () => {
   const [tab, setTab] = useState<Tab>('organizations');
   const [createOrgOpen, setCreateOrgOpen] = useState(false);
+  const [quotaEdit, setQuotaEdit] = useState<
+    | { kind: 'org'; id: string; name: string; maxUsers: number; monthlyForensicLimit: number; storageGb: number }
+    | { kind: 'user'; id: string; name: string; monthlyForensicLimit: number; storageGb: number }
+    | null
+  >(null);
   const queryClient = useQueryClient();
 
   const orgs = useQuery({ queryKey: ['admin', 'orgs'], queryFn: adminApi.listOrganizations });
@@ -476,16 +481,23 @@ export const SuperAdmin = () => {
                         {org.status === 'suspended' ? 'Activate' : 'Suspend'}
                       </Button>
                       <Button type="button" size="sm" variant="ghost" onClick={() => updateOrg.mutate({ orgId: org.orgId, payload: { status: 'deactivated' } })}>Deactivate</Button>
-                      <Button type="button" size="sm" variant="ghost" onClick={() => {
-                        const maxUsers = Number(window.prompt('User limit', String(org.maxUsers)));
-                        const monthlyForensicLimit = Number(window.prompt('Monthly forensic limit', String(org.monthlyForensicLimit)));
-                        const gbValue = Number(window.prompt('Allocated storage (GB)', String(org.allocatedStorageBytes / (1024 ** 3))));
-                        if (!Number.isFinite(maxUsers) || !Number.isFinite(monthlyForensicLimit) || !Number.isFinite(gbValue)) return;
-                        updateOrg.mutate({
-                          orgId: org.orgId,
-                          payload: { maxUsers, monthlyForensicLimit, allocatedStorageBytes: Math.round(gbValue * 1024 ** 3) },
-                        });
-                      }}>Limits</Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          setQuotaEdit({
+                            kind: 'org',
+                            id: org.orgId,
+                            name: org.name,
+                            maxUsers: org.maxUsers,
+                            monthlyForensicLimit: org.monthlyForensicLimit,
+                            storageGb: Number((org.allocatedStorageBytes / (1024 ** 3)).toFixed(2)),
+                          })
+                        }
+                      >
+                        Limits
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -540,12 +552,22 @@ export const SuperAdmin = () => {
                   <td>{gb(user.usedStorageBytes || 0)} / {gb(user.allocatedStorageBytes || 0)}</td>
                   <td>{user.currentMonthForensicRuns || 0}/{user.monthlyForensicLimit || 0}</td>
                   <td>
-                    <Button type="button" size="sm" variant="secondary" onClick={() => {
-                      const monthlyForensicLimit = Number(window.prompt('Monthly forensic limit', String(user.monthlyForensicLimit || 15)));
-                      const gbValue = Number(window.prompt('Allocated storage (GB)', String((user.allocatedStorageBytes || 0) / (1024 ** 3))));
-                      if (!Number.isFinite(monthlyForensicLimit) || !Number.isFinite(gbValue)) return;
-                      quotas.mutate({ userId: user.id, monthlyForensicLimit, allocatedStorageBytes: Math.round(gbValue * 1024 ** 3) });
-                    }}>Edit</Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        setQuotaEdit({
+                          kind: 'user',
+                          id: user.id,
+                          name: user.name,
+                          monthlyForensicLimit: user.monthlyForensicLimit || 15,
+                          storageGb: Number(((user.allocatedStorageBytes || 0) / (1024 ** 3)).toFixed(2)),
+                        })
+                      }
+                    >
+                      Edit
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -569,6 +591,131 @@ export const SuperAdmin = () => {
             </tbody>
           </table>
         )
+      )}
+      {quotaEdit && (
+        <div
+          onClick={() => setQuotaEdit(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.45)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 60,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <form
+            className={styles.form}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 480,
+              background: '#ffffff',
+              borderRadius: 16,
+              padding: 24,
+              boxShadow: '0 24px 48px -12px rgba(15, 23, 42, 0.24)',
+            }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              const monthlyForensicLimit = Number(form.get('monthlyForensicLimit'));
+              const gbValue = Number(form.get('storageGb'));
+              if (!Number.isFinite(monthlyForensicLimit) || !Number.isFinite(gbValue)) return;
+
+              if (quotaEdit.kind === 'org') {
+                const maxUsers = Number(form.get('maxUsers'));
+                if (!Number.isFinite(maxUsers)) return;
+                updateOrg.mutate(
+                  {
+                    orgId: quotaEdit.id,
+                    payload: {
+                      maxUsers,
+                      monthlyForensicLimit,
+                      allocatedStorageBytes: Math.round(gbValue * 1024 ** 3),
+                    },
+                  },
+                  { onSuccess: () => setQuotaEdit(null) }
+                );
+              } else {
+                quotas.mutate(
+                  {
+                    userId: quotaEdit.id,
+                    monthlyForensicLimit,
+                    allocatedStorageBytes: Math.round(gbValue * 1024 ** 3),
+                  },
+                  { onSuccess: () => setQuotaEdit(null) }
+                );
+              }
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <h2 style={{ margin: 0, fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-primary)' }}>
+                Edit Quotas — {quotaEdit.name}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setQuotaEdit(null)}
+                style={{ border: 'none', background: 'transparent', fontSize: 18, color: '#64748b', cursor: 'pointer' }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className={styles.floatingGrid}>
+              {quotaEdit.kind === 'org' && (
+                <div className={styles.floatingField}>
+                  <input
+                    id="quota-max-users"
+                    name="maxUsers"
+                    type="number"
+                    min={1}
+                    defaultValue={quotaEdit.maxUsers}
+                    placeholder=" "
+                    required
+                  />
+                  <label htmlFor="quota-max-users">User Limit *</label>
+                </div>
+              )}
+              <div className={styles.floatingField}>
+                <input
+                  id="quota-forensic-limit"
+                  name="monthlyForensicLimit"
+                  type="number"
+                  min={0}
+                  defaultValue={quotaEdit.monthlyForensicLimit}
+                  placeholder=" "
+                  required
+                />
+                <label htmlFor="quota-forensic-limit">Monthly Forensic Limit *</label>
+              </div>
+              <div className={styles.floatingField}>
+                <input
+                  id="quota-storage-gb"
+                  name="storageGb"
+                  type="number"
+                  min={0}
+                  step="0.1"
+                  defaultValue={quotaEdit.storageGb}
+                  placeholder=" "
+                  required
+                />
+                <label htmlFor="quota-storage-gb">Allocated Storage (GB) *</label>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 14 }}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setQuotaEdit(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" isLoading={updateOrg.isPending || quotas.isPending}>
+                Save quotas
+              </Button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );
