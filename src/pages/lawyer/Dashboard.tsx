@@ -325,15 +325,17 @@ export const Dashboard = () => {
             <span className={styles.bentoTitleLight}>Storage</span>
             <span className={styles.bentoChip}>{Math.round(storagePct)}%</span>
           </div>
-          <div className={styles.bentoBody}>
-            <span className={styles.bentoValueLight}>{usedStorage}</span>
-            <span className={styles.bentoMetaLight}>of {storageLimit}</span>
-          </div>
-          <div className={styles.miniBars} aria-hidden="true">
-            <span className={styles.miniBar} style={{ height: '42%' }} />
-            <span className={`${styles.miniBar} ${styles.miniBarActive}`} style={{ height: `${Math.max(28, Math.round(storagePct))}%` }} />
-            <span className={styles.miniBar} style={{ height: '58%' }} />
-            <span className={styles.miniBar} style={{ height: '34%' }} />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: 'auto 0' }}>
+            <div className={styles.bentoBody} style={{ margin: 0 }}>
+              <span className={styles.bentoValueLight}>{usedStorage}</span>
+              <span className={styles.bentoMetaLight}>of {storageLimit}</span>
+            </div>
+            <div className={styles.miniBars} aria-hidden="true" style={{ width: 92, height: 76, flexShrink: 0 }}>
+              <span className={styles.miniBar} style={{ height: '42%' }} />
+              <span className={`${styles.miniBar} ${styles.miniBarActive}`} style={{ height: `${Math.max(28, Math.round(storagePct))}%` }} />
+              <span className={styles.miniBar} style={{ height: '58%' }} />
+              <span className={styles.miniBar} style={{ height: '34%' }} />
+            </div>
           </div>
         </article>
         </div>
