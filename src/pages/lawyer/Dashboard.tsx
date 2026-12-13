@@ -319,7 +319,7 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      <div className={styles.createRow}>
+      <div className={styles.createRow} style={{ display: 'flex', justifyContent: 'flex-end', margin: '24px 0' }}>
         <Button
           variant="primary"
           size="lg"
