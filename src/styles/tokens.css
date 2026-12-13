@@ -51,56 +51,56 @@
   --focus-ring: var(--color-earth-soft);
   --canvas-aura:
     radial-gradient(ellipse 72% 42% at 88% -8%,
-      rgba(96, 165, 250, 0.24) 0%,
+      rgba(27, 77, 62, 0.16) 0%,
       rgba(244, 248, 253, 0) 64%),
     radial-gradient(ellipse 52% 36% at 6% 108%,
-      rgba(37, 99, 235, 0.12) 0%,
+      rgba(27, 77, 62, 0.1) 0%,
       rgba(244, 248, 253, 0) 70%);
   --backdrop-overlay: rgba(12, 23, 48, 0.42);
 
   /* ── Floating pill navbar ── */
   --nav-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 247, 255, 0.97) 100%);
-  --nav-pill-border: rgba(59, 130, 246, 0.2);
-  --nav-pill-border-scroll: rgba(37, 99, 235, 0.32);
-  --nav-pill-shadow: 0 10px 28px rgba(30, 64, 120, 0.08), 0 2px 6px rgba(30, 64, 120, 0.04);
+  --nav-pill-border: var(--color-earth);
+  --nav-pill-border-scroll: var(--color-earth);
+  --nav-pill-shadow: 0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
   --nav-link-text: #4a5d78;
-  --nav-link-hover-bg: rgba(59, 130, 246, 0.08);
-  --nav-link-active-bg: rgba(37, 99, 235, 0.12);
-  --nav-link-active-border: rgba(37, 99, 235, 0.24);
-  --nav-link-active-text: #1d4ed8;
-  --nav-endcap-bg: linear-gradient(135deg, #1d4ed8 0%, #2563eb 58%, #3b82f6 100%);
-  --nav-endcap-hover: linear-gradient(135deg, #1e40af 0%, #1d4ed8 62%, #2563eb 100%);
+  --nav-link-hover-bg: var(--color-primary-soft);
+  --nav-link-active-bg: var(--color-secondary-light);
+  --nav-link-active-border: var(--color-earth);
+  --nav-link-active-text: var(--color-primary);
+  --nav-endcap-bg: var(--accent-gradient);
+  --nav-endcap-hover: var(--accent-gradient-hover);
   --nav-endcap-text: #ffffff;
-  --nav-endcap-glow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  --nav-endcap-glow: 0 6px 16px rgba(27, 77, 62, 0.24);
 
   /* ── Hero & banner ── */
   --hero-card-bg: linear-gradient(135deg, #ffffff 0%, #f3f8ff 48%, #e4eefc 100%);
-  --hero-card-border: rgba(59, 130, 246, 0.24);
-  --hero-card-glow: rgba(96, 165, 250, 0.22);
-  --hero-cta-bg: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
-  --hero-cta-hover: linear-gradient(135deg, #1e40af 0%, #1d4ed8 60%, #2563eb 100%);
+  --hero-card-border: var(--border);
+  --hero-card-glow: var(--color-primary-soft);
+  --hero-cta-bg: var(--accent-gradient);
+  --hero-cta-hover: var(--accent-gradient-hover);
   --hero-cta-text: #ffffff;
 
   /* ── Auth landing ── */
   --auth-stage-bg:
     radial-gradient(ellipse 70% 45% at 50% 100%,
-      rgba(96, 165, 250, 0.2) 0%,
-      rgba(37, 99, 235, 0.08) 46%,
+      rgba(82, 183, 136, 0.18) 0%,
+      rgba(27, 77, 62, 0.08) 46%,
       rgba(244, 248, 253, 0) 76%),
     radial-gradient(ellipse 60% 42% at 50% 38%,
       rgba(255, 255, 255, 0.96) 0%,
       rgba(241, 247, 255, 0.98) 72%);
-  --auth-bar-1: linear-gradient(0deg, rgba(29, 78, 216, 0.32) 0%, rgba(37, 99, 235, 0.18) 36%, rgba(96, 165, 250, 0.06) 70%, rgba(244, 248, 253, 0) 100%);
-  --auth-bar-2: linear-gradient(0deg, rgba(37, 99, 235, 0.24) 0%, rgba(59, 130, 246, 0.14) 38%, rgba(147, 197, 253, 0.05) 72%, rgba(244, 248, 253, 0) 100%);
-  --auth-bar-3: linear-gradient(0deg, rgba(59, 130, 246, 0.18) 0%, rgba(96, 165, 250, 0.08) 40%, rgba(244, 248, 253, 0) 100%);
-  --auth-bar-4: linear-gradient(0deg, rgba(96, 165, 250, 0.14) 0%, rgba(191, 219, 254, 0.05) 44%, rgba(244, 248, 253, 0) 100%);
-  --auth-accent-gradient: linear-gradient(120deg, #1d4ed8 0%, #2563eb 46%, #60a5fa 100%);
+  --auth-bar-1: linear-gradient(0deg, rgba(27, 77, 62, 0.28) 0%, rgba(46, 125, 99, 0.14) 36%, rgba(82, 183, 136, 0.05) 70%, rgba(255, 255, 255, 0) 100%);
+  --auth-bar-2: linear-gradient(0deg, rgba(46, 125, 99, 0.22) 0%, rgba(82, 183, 136, 0.11) 38%, rgba(149, 213, 178, 0.04) 72%, rgba(255, 255, 255, 0) 100%);
+  --auth-bar-3: linear-gradient(0deg, rgba(82, 183, 136, 0.16) 0%, rgba(149, 213, 178, 0.07) 40%, rgba(255, 255, 255, 0) 100%);
+  --auth-bar-4: linear-gradient(0deg, rgba(149, 213, 178, 0.12) 0%, rgba(234, 245, 240, 0.05) 44%, rgba(255, 255, 255, 0) 100%);
+  --auth-accent-gradient: var(--accent-gradient);
 
   /* ── Sidebar ── */
   --sidebar-gradient: linear-gradient(168deg, #f7fbff 0%, #e8f2fd 38%, #d6e7f8 100%);
-  --sidebar-border: rgba(37, 99, 235, 0.16);
-  --sidebar-shadow: 10px 0 30px rgba(30, 64, 120, 0.08);
-  --sidebar-tint: rgba(37, 99, 235, 0.1);
+  --sidebar-border: var(--border);
+  --sidebar-shadow: 10px 0 30px rgba(15, 23, 42, 0.08);
+  --sidebar-tint: var(--color-primary-soft);
   --sidebar-card: rgba(255, 255, 255, 0.74);
 
   /* ── Typography colors ── */
